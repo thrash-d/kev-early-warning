@@ -15,7 +15,7 @@ q = lambda sql: con.execute(sql).fetchall()
 backfill = ", ".join(f"DATE '{d}'" for d in BACKFILL_DAYS)
 switches = ", ".join(f"DATE '{d}'" for d in MODEL_SWITCH_DAYS)
 
-# owner2 and the fresh-KEV filter duplicated in hn_eval.py; change both together.
+# owner2 and the fresh-KEV filter duplicated in hn_eval.py; owner2 also in ssvc_eval.py. Change all together.
 con.execute("""
     CREATE OR REPLACE TEMP TABLE owner2 AS
     WITH clean AS (SELECT p.cve, p.owner, min(p.created) AS created FROM poc_repos_seen p JOIN nvd n USING (cve)

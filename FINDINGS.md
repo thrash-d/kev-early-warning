@@ -150,6 +150,8 @@ PoC below 0.10, a median of 15 days before listing.
 
 ## Vendor flag to KEV lag
 
+Script: `shootout.py`.
+
 | Source | n | Median lag | KEV same day or earlier | Within 1 day | Within 7 days | Max |
 |---|---|---|---|---|---|---|
 | MSRC `Exploited:Yes` | 114 | 0 days | 78.9% | 89.5% | 94.7% | 90 days |
@@ -297,7 +299,8 @@ KEV CVEs before listing, at 2.4x the precision.
 
 ## Ransomware use
 
-Scripts: `ransomware_flips.py`, `ransomware_lag.py`. Source: `knownRansomwareCampaignUse` in the KEV catalog, and its edit history in
+Scripts: `ransomware_flips.py`, `ransomware_lag.py`. Scripts: `ransomware_flips.py` finds the flips; `ransomware_lag.py` reports
+this section. Source: `knownRansomwareCampaignUse` in the KEV catalog, and its edit history in
 `cisagov/kev-data`. That history starts 2025-01-27: 326 snapshots, one with
 unparseable JSON. Flips are saved to `data/ransomware_flips.json`.
 
@@ -414,7 +417,7 @@ middle bands, and the top band reaches 0.17%.
 
 ## Exploitation labels from vulnrichment
 
-Source: `data/sources/ssvc_history.csv`, built from the cisagov/vulnrichment
+Script: `ssvc_eval.py`. Source: `data/sources/ssvc_history.csv`, built from the cisagov/vulnrichment
 git history (12,588 commits, all 198,429 CVE files). Fresh KEV listings from
 2024-06-01, n=409.
 
@@ -424,8 +427,9 @@ git history (12,588 commits, all 198,429 CVE files). Fresh KEV listings from
 | Exploitation: poc | 11.7% | 2.7% | 11.5 days |
 
 - "active" mirrors KEV. Only 2 CVEs carry it without a KEV entry.
-- As a deployable alert, "poc" on CVEs at most 90 days old fires about 879
-  times per month at 0.30% precision.
+- As a deployable alert, "poc" on CVEs at most 90 days old fires about 876
+  times per month at 0.30% precision (365-day follow-up, signals to
+  2025-10-14). An earlier one-off query gave 879.
 - Same window: 2nd-owner PoC rule 19.8% POD, SSVC "poc" 11.7%, either 25.2%.
 
 ## Predicting ransomware use at listing
@@ -568,9 +572,60 @@ traffic; this data cannot separate them from attackers.
 
 ## Combined rules
 
-Combined rules did not help. Requiring EPSS >= 0.01 on the PoC day cut fresh
+Script: `robustness.py`. Combined rules did not help. Requiring EPSS >= 0.01 on the PoC day cut fresh
 POD to 3.4% and precision to 2.93%. Taking the earlier of PoC or EPSS >= 0.10
 gave 26.9% POD at 893 signals per month and 0.54% precision.
+
+## Time to listing with censoring
+
+Script: `survival.py`. Warnings are fresh-CVE signals from 2022-01-01 to
+2026-10-14: CVE at most 90 days old and not yet in KEV. A warning with no
+listing by 2026-10-14 is censored there, so recent warnings are not counted
+as misses. Values are the Kaplan-Meier share listed in KEV by each day.
+
+| Signal | Warnings | Listed | 30 days | 90 days | 180 days | 365 days | 730 days |
+|---|---|---|---|---|---|---|---|
+| PoC, 2nd distinct owner | 1,068 | 174 | 9.34% | 11.70% | 14.93% | 17.55% | 17.90% |
+| nuclei template | 1,495 | 142 | 5.33% | 7.03% | 8.27% | 9.86% | 10.18% |
+| EPSS >= 0.50 | 429 | 42 | 4.90% | 7.01% | 8.69% | 9.94% | 9.94% |
+| EPSS >= 0.10 | 1,520 | 87 | 2.76% | 3.96% | 4.79% | 5.66% | 5.86% |
+| PoC, any repo | 6,921 | 262 | 1.93% | 2.64% | 3.28% | 4.00% | 4.21% |
+
+EPSS rows exclude model-switch days.
+
+- Censoring changes little. The 365-day value for the 2nd-owner rule,
+  17.55%, matches the 17.93% precision from `rigor.py`, which used only
+  signals with a full year of follow-up.
+- Most listings that happen, happen fast. Half of the 2nd-owner rule's
+  one-year listings come within 30 days, and the curves are flat after a
+  year. A fresh-CVE warning not listed within a year almost never is.
+
+## Rate of EPSS change
+
+Script: `velocity.py`. PLAN question 7. The velocity rule fires the first day
+a score is at least R times its value 7 days earlier and at least a floor F.
+The CVE must be at most 90 days old, and no model switch may fall inside the
+7 days. The level rule is the first day at EPSS >= 0.10 under the same limits.
+The grid was tuned on signals from 2022 to 2024. The chosen setting was then
+tested once on signals from 2025-01-01 to 2025-10-14. Precision means KEV
+within 365 days; POD covers fresh KEV listings in the same window.
+
+- In training no velocity setting matched the level rule. At or below the
+  level rule's 34.2 alerts per month, the best velocity POD was 7.4%
+  (R = 10, F = 0.005), against 9.4% for the level rule.
+- Test results:
+
+| Rule | Alerts/month | Precision | Fresh POD, n=154 | Median lead |
+|---|---|---|---|---|
+| EPSS >= 0.10 | 57.6 | 3.51% | 8.4% | 14 days |
+| Velocity, 10x and >= 0.005 | 83.1 | 2.18% | 9.7% | 17 days |
+| Either | 105.7 | 2.42% | 11.7% | 15.5 days |
+
+- The velocity rule's volume grew 3.2x from training to test, and its POD
+  edge is 2 CVEs. Of 10 test CVEs that both rules warned on, velocity fired
+  first for 3, the same day for 2 and later for 5.
+- Answer: no. The rate of EPSS change does not warn earlier than the level
+  at a matched alert budget.
 
 ## KEV stability and time to KEV
 
