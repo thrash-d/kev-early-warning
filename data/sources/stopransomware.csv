@@ -1,0 +1,76 @@
+cve,advisory_id,advisory_title,group,published,updated
+,AA22-181A,#StopRansomware: MedusaLocker,MedusaLocker,2022-06-30,2022-08-11
+,AA22-223A,#StopRansomware: Zeppelin Ransomware,Zeppelin,2022-08-11,
+CVE-2021-1675,AA22-249A,#StopRansomware: Vice Society,Vice Society,2022-09-06,2022-09-08
+CVE-2021-34527,AA22-249A,#StopRansomware: Vice Society,Vice Society,2022-09-06,2022-09-08
+,AA22-294A,#StopRansomware: Daixin Team,Daixin Team,2022-10-21,2022-10-26
+CVE-2020-12812,AA22-321A,#StopRansomware: Hive Ransomware,Hive,2022-11-17,2022-11-25
+CVE-2021-31207,AA22-321A,#StopRansomware: Hive Ransomware,Hive,2022-11-17,2022-11-25
+CVE-2021-34473,AA22-321A,#StopRansomware: Hive Ransomware,Hive,2022-11-17,2022-11-25
+CVE-2021-34523,AA22-321A,#StopRansomware: Hive Ransomware,Hive,2022-11-17,2022-11-25
+CVE-2021-42321,AA22-321A,#StopRansomware: Hive Ransomware,Hive,2022-11-17,2022-11-25
+CVE-2020-1472,AA22-335A,#StopRansomware: Cuba Ransomware,Cuba,2022-12-01,2023-01-05
+CVE-2022-24521,AA22-335A,#StopRansomware: Cuba Ransomware,Cuba,2022-12-01,2023-01-05
+CVE-2021-20038,AA23-040A,#StopRansomware: Ransomware Attacks on Critical Infrastructure Fund DPRK Malicious Cyber Activities,"DPRK state-sponsored (Maui, H0lyGh0st)",2023-02-09,
+CVE-2021-44228,AA23-040A,#StopRansomware: Ransomware Attacks on Critical Infrastructure Fund DPRK Malicious Cyber Activities,"DPRK state-sponsored (Maui, H0lyGh0st)",2023-02-09,
+CVE-2022-24990,AA23-040A,#StopRansomware: Ransomware Attacks on Critical Infrastructure Fund DPRK Malicious Cyber Activities,"DPRK state-sponsored (Maui, H0lyGh0st)",2023-02-09,
+,AA23-061A,#StopRansomware: Blacksuit (Royal) Ransomware,Blacksuit (Royal),2023-03-02,2024-08-27
+,AA23-075A,#StopRansomware: LockBit 3.0,LockBit 3.0,2023-03-16,
+CVE-2020-1472,AA23-136A,#StopRansomware: BianLian Ransomware Group,BianLian,2023-05-16,2024-11-20
+CVE-2021-31207,AA23-136A,#StopRansomware: BianLian Ransomware Group,BianLian,2023-05-16,2024-11-20
+CVE-2021-34473,AA23-136A,#StopRansomware: BianLian Ransomware Group,BianLian,2023-05-16,2024-11-20
+CVE-2021-34523,AA23-136A,#StopRansomware: BianLian Ransomware Group,BianLian,2023-05-16,2024-11-20
+CVE-2022-37969,AA23-136A,#StopRansomware: BianLian Ransomware Group,BianLian,2023-05-16,2024-11-20
+CVE-2023-0669,AA23-158A,#StopRansomware: CL0P Ransomware Gang Exploits CVE-2023-34362 MOVEit Vulnerability,CL0P,2023-06-07,
+CVE-2023-34362,AA23-158A,#StopRansomware: CL0P Ransomware Gang Exploits CVE-2023-34362 MOVEit Vulnerability,CL0P,2023-06-07,
+,AA23-263A,#StopRansomware: Snatch Ransomware,Snatch,2023-09-20,
+,AA23-284A,#StopRansomware: AvosLocker Ransomware (Update),AvosLocker,2023-10-11,
+,AA23-319A,#StopRansomware: Rhysida Ransomware,Rhysida,2023-11-15,2025-04-30
+CVE-2023-4966,AA23-325A,#StopRansomware: LockBit 3.0 Ransomware Affiliates Exploit CVE 2023-4966 Citrix Bleed Vulnerability,LockBit 3.0,2023-11-21,
+CVE-2018-13379,AA23-352A,#StopRansomware: Play Ransomware,Play,2023-12-18,2025-06-04
+CVE-2020-12812,AA23-352A,#StopRansomware: Play Ransomware,Play,2023-12-18,2025-06-04
+CVE-2022-41040,AA23-352A,#StopRansomware: Play Ransomware,Play,2023-12-18,2025-06-04
+CVE-2022-41082,AA23-352A,#StopRansomware: Play Ransomware,Play,2023-12-18,2025-06-04
+CVE-2024-57727,AA23-352A,#StopRansomware: Play Ransomware,Play,2023-12-18,2025-06-04
+,AA23-353A,#StopRansomware: ALPHV Blackcat,ALPHV Blackcat,2023-12-19,2024-02-27
+,AA24-060A,#StopRansomware: Phobos Ransomware,Phobos,2024-02-29,
+CVE-2020-3259,AA24-109A,#StopRansomware: Akira Ransomware,Akira,2024-04-18,2025-11-13
+CVE-2020-3580,AA24-109A,#StopRansomware: Akira Ransomware,Akira,2024-04-18,2025-11-13
+CVE-2023-20269,AA24-109A,#StopRansomware: Akira Ransomware,Akira,2024-04-18,2025-11-13
+CVE-2023-27532,AA24-109A,#StopRansomware: Akira Ransomware,Akira,2024-04-18,2025-11-13
+CVE-2023-28252,AA24-109A,#StopRansomware: Akira Ransomware,Akira,2024-04-18,2025-11-13
+CVE-2024-37085,AA24-109A,#StopRansomware: Akira Ransomware,Akira,2024-04-18,2025-11-13
+CVE-2024-40711,AA24-109A,#StopRansomware: Akira Ransomware,Akira,2024-04-18,2025-11-13
+CVE-2024-40766,AA24-109A,#StopRansomware: Akira Ransomware,Akira,2024-04-18,2025-11-13
+CVE-2020-1472,AA24-131A,#StopRansomware: Black Basta,Black Basta,2024-05-10,2024-11-08
+CVE-2021-34527,AA24-131A,#StopRansomware: Black Basta,Black Basta,2024-05-10,2024-11-08
+CVE-2021-42278,AA24-131A,#StopRansomware: Black Basta,Black Basta,2024-05-10,2024-11-08
+CVE-2021-42287,AA24-131A,#StopRansomware: Black Basta,Black Basta,2024-05-10,2024-11-08
+CVE-2024-1709,AA24-131A,#StopRansomware: Black Basta,Black Basta,2024-05-10,2024-11-08
+CVE-2017-0144,AA24-242A,#StopRansomware: RansomHub Ransomware,RansomHub,2024-08-29,
+CVE-2020-0787,AA24-242A,#StopRansomware: RansomHub Ransomware,RansomHub,2024-08-29,
+CVE-2020-1472,AA24-242A,#StopRansomware: RansomHub Ransomware,RansomHub,2024-08-29,
+CVE-2023-22515,AA24-242A,#StopRansomware: RansomHub Ransomware,RansomHub,2024-08-29,
+CVE-2023-27997,AA24-242A,#StopRansomware: RansomHub Ransomware,RansomHub,2024-08-29,
+CVE-2023-3519,AA24-242A,#StopRansomware: RansomHub Ransomware,RansomHub,2024-08-29,
+CVE-2023-46604,AA24-242A,#StopRansomware: RansomHub Ransomware,RansomHub,2024-08-29,
+CVE-2023-46747,AA24-242A,#StopRansomware: RansomHub Ransomware,RansomHub,2024-08-29,
+CVE-2023-48788,AA24-242A,#StopRansomware: RansomHub Ransomware,RansomHub,2024-08-29,
+CVE-2009-3960,AA25-050A,#StopRansomware: Ghost (Cring) Ransomware,Ghost (Cring),2025-02-19,
+CVE-2010-2861,AA25-050A,#StopRansomware: Ghost (Cring) Ransomware,Ghost (Cring),2025-02-19,
+CVE-2014-1812,AA25-050A,#StopRansomware: Ghost (Cring) Ransomware,Ghost (Cring),2025-02-19,
+CVE-2017-0143,AA25-050A,#StopRansomware: Ghost (Cring) Ransomware,Ghost (Cring),2025-02-19,
+CVE-2017-0144,AA25-050A,#StopRansomware: Ghost (Cring) Ransomware,Ghost (Cring),2025-02-19,
+CVE-2018-13379,AA25-050A,#StopRansomware: Ghost (Cring) Ransomware,Ghost (Cring),2025-02-19,
+CVE-2019-0604,AA25-050A,#StopRansomware: Ghost (Cring) Ransomware,Ghost (Cring),2025-02-19,
+CVE-2020-1472,AA25-050A,#StopRansomware: Ghost (Cring) Ransomware,Ghost (Cring),2025-02-19,
+CVE-2021-31207,AA25-050A,#StopRansomware: Ghost (Cring) Ransomware,Ghost (Cring),2025-02-19,
+CVE-2021-34473,AA25-050A,#StopRansomware: Ghost (Cring) Ransomware,Ghost (Cring),2025-02-19,
+CVE-2021-34523,AA25-050A,#StopRansomware: Ghost (Cring) Ransomware,Ghost (Cring),2025-02-19,
+CVE-2023-48788,AA25-071A,#StopRansomware: Medusa Ransomware,Medusa,2025-03-12,2026-08-18
+CVE-2024-1709,AA25-071A,#StopRansomware: Medusa Ransomware,Medusa,2025-03-12,2026-08-18
+CVE-2025-10035,AA25-071A,#StopRansomware: Medusa Ransomware,Medusa,2025-03-12,2026-08-18
+CVE-2026-1731,AA25-071A,#StopRansomware: Medusa Ransomware,Medusa,2025-03-12,2026-08-18
+,AA25-203A,#StopRansomware: Interlock,Interlock,2025-07-22,
+CVE-2024-55591,AA26-222A,#StopRansomware: Gunra Ransomware,Gunra,2026-08-10,
+CVE-2025-24472,AA26-222A,#StopRansomware: Gunra Ransomware,Gunra,2026-08-10,

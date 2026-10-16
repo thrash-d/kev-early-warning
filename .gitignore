@@ -29,5 +29,11 @@ __pycache__/
 Thumbs.db
 desktop.ini
 
-# Raw and derived data, about 14 GB
-data/
+# Raw and derived data, about 14 GB. fetch_data.sh rebuilds it, except these
+# small inputs that can't be refetched as they were.
+data/*
+!data/sources/
+data/sources/*
+!data/sources/p0_itw.csv
+!data/sources/stopransomware.csv
+!data/sources/gharchive/
