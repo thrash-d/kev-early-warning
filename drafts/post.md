@@ -137,8 +137,13 @@ There's a twist I didn't plan for. The EPSS arm barely fires. EPSS v5 went
 live in June 2026, and since August it has mostly stopped lifting new CVEs
 past 0.10, even after a nuclei template lands. Under the old model, 25% to
 60% of fresh CVEs with a new template crossed 0.10 within two weeks. In
-September it was 6%. I don't know whether that's the model or a feed
-running behind.
+September it was 6%.
+
+It still sees the exploit code. Nearly every one of those CVEs went up
+after its template landed. It just goes up about four times where the old
+model went up about a hundred, so a 0.10 line drawn for the old model
+rarely gets crossed anymore. Why the jump kept shrinking from July to
+September under the same model version, I don't know.
 
 TODO: whether v5's quieter scores turned out to be right.
 

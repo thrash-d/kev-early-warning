@@ -98,7 +98,7 @@ from the repo root with the venv from `requirements.txt`. Each one reads
 1. `nvd_enrich.py`: table `nvd_enrich`.
 1. `fake_poc.py`, `calibration.py`, `lev.py` (creates table `lev`).
 1. `honeypot.py`: tables `circl` and `ssvc`. Then `detection_lag.py`,
-   `hn_eval.py`, `ssvc_eval.py` and `epss_v5.py`.
+   `hn_eval.py`, `ssvc_eval.py`, `epss_v5.py` and `vendor_rule.py`.
 1. `ransomware_lag.py`, `ransomware_model.py`, `gh_engagement.py` (tables
    `gh_repos` and `gh_daily`), `export_viz.py`.
 
@@ -259,8 +259,9 @@ confirmed that publicly.
    confirm before the dataset ships.
 1. Since 2026-08, EPSS v5 rarely lifts fresh CVEs to 0.10, even after a
    nuclei template: 6% within two weeks in 2026-09, against 25% to 60% under
-   the previous model (`epss_v5.py`). It could be the model or a lagging
-   input feed. The SIG email asks.
+   the previous model (`epss_v5.py`). The exploit-code feed isn't stalled:
+   every templated CVE still rises, just by about four times instead of a
+   hundred. Why the jump kept shrinking under one model version is open.
 
 ## Live watch
 
