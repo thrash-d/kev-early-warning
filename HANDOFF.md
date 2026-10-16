@@ -100,7 +100,8 @@ from the repo root with the venv from `requirements.txt`. Each one reads
 1. `honeypot.py`: tables `circl` and `ssvc`. Then `detection_lag.py`,
    `hn_eval.py`, `ssvc_eval.py`, `epss_v5.py` and `vendor_rule.py`.
 1. `ransomware_lag.py`, `ransomware_model.py`, `gh_engagement.py` (tables
-   `gh_repos` and `gh_daily`), `export_viz.py`.
+   `gh_repos` and `gh_daily`), `export_viz.py`, then `post_charts.py` for the post's
+   charts in `drafts/img/`.
 
 A recurring bug: `avg(condition)` in DuckDB skips rows where the condition is
 NULL, which happens on a LEFT JOIN with no match. Wrap every such condition in
@@ -140,7 +141,7 @@ Against KEV listing:
 - Deployable 2nd-owner PoC rule: 12% to 18% precision at 13 to 17 alerts per
   month, against EPSS at 0.10 with the same age limit at 4% to 5% and 27 per
   month. Adding Hacker News, at an equal budget of about 27 alerts per month:
-  22.6% POD and 11.8% precision against EPSS at 8.2% and 5.0%.
+  22.6% POD and 11.8% precision against EPSS at 7.9% and 5.0%.
 - The result held through every robustness check: fake-PoC filters, a
   replay of deleted repos (13,561 of 39,376 were deleted), matched
   populations, held-out years, bootstrap intervals and bulk-account removal.
