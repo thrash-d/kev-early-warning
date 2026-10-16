@@ -1,0 +1,9 @@
+rule,catches_before_attack,alerts_per_month
+nuclei template,0.6683,26.1
+nuclei template + EPSS ≥ 0.10,0.7073,56.3
+nuclei template + Any GitHub PoC,0.761,142.1
+nuclei template + CISA SSVC “poc”,0.8293,1038.8
+nuclei template + Any GitHub PoC + CISA SSVC “poc”,0.8878,1109.6
+EPSS ≥ 0.10,0.4976,44.8
+Any GitHub PoC,0.4341,128.2
+CISA SSVC “poc”,0.439,1024.4

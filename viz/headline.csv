@@ -1,0 +1,8 @@
+metric,value
+honeypot_exploited_cves,982
+honeypot_exploited_not_in_kev,689
+share_not_in_kev,0.7016
+attacked_cves_studied,205
+nuclei_before_attack,0.6683
+nuclei_median_lead_days,76.0
+kev_before_attack,0.2146
