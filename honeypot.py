@@ -13,6 +13,7 @@ con = duckdb.connect("data/kev.duckdb")
 con.execute("SET enable_progress_bar = false")
 q = lambda sql: con.execute(sql).fetchall()
 con.execute("CREATE OR REPLACE TABLE circl AS SELECT * FROM read_csv('data/sources/circl_sightings.csv', header=true)")
+con.execute("CREATE OR REPLACE TABLE ssvc AS SELECT * FROM read_csv('data/sources/ssvc_history.csv', header=true)")
 
 con.execute(f"""
     CREATE OR REPLACE TEMP TABLE attacked AS
