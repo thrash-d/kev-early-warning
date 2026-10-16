@@ -15,7 +15,7 @@ q = lambda sql: con.execute(sql).fetchall()
 backfill = ", ".join(f"DATE '{d}'" for d in BACKFILL_DAYS)
 months = q(f"SELECT DATE '{SIGNAL_END}' - DATE '{SIGNAL_START}'")[0][0] / 30.44
 
-# owner2 and the fresh-KEV filter duplicated in rigor.py; change both together.
+# owner2 and the fresh-KEV filter duplicated in rigor.py; owner2 also in ssvc_eval.py. Change all together.
 con.execute("""
     CREATE TEMP TABLE owner2 AS
     WITH clean AS (SELECT p.cve, p.owner, min(p.created) AS created FROM poc_repos_seen p JOIN nvd n USING (cve)

@@ -91,7 +91,7 @@ from the repo root with the venv from `requirements.txt`. Each one reads
 1. `robustness.py`: tables `poc_repos`, `poc_repos_hist`, `poc_repos_seen`.
    About 8 minutes.
 1. Analyses: `event_study.py`, `shootout.py`, `rigor.py`, `inflation.py`,
-   `kev_stability.py`.
+   `kev_stability.py`, `survival.py`, `velocity.py`.
 1. `nvd_enrich.py`: table `nvd_enrich`.
 1. `fake_poc.py`, `calibration.py`, `lev.py` (creates table `lev`).
 1. `honeypot.py`: tables `circl` and `ssvc`. Then `detection_lag.py` and
@@ -175,7 +175,7 @@ Other findings:
   85,000 exploited CVEs against 1,440 in KEV, and LEV does not rank future
   KEV additions.
 - CISA's SSVC "active" label mirrors KEV. Its "poc" label leads KEV by a
-  median 11.5 days but fires about 879 times per month at 0.30% precision.
+  median 11.5 days but fires about 876 times per month at 0.30% precision.
 - CISA's ransomware flag lags KEV listing by a median 352 days. A PoC before
   listing raises the chance of a later ransomware tag 1.7x. A listing-day
   model reaches AUC 0.62; consumer and mobile vendors are almost never tagged.
@@ -195,7 +195,10 @@ Results that did not hold or could not be tested:
   12% to 14%.
 - Edge devices are not the blind spot. They get early warning most often.
 - Combining PoC with EPSS context lowered precision.
-- Star and fork velocity did not beat the 2nd-owner rule.
+- Star and fork velocity did not beat the 2nd-owner rule, and EPSS velocity
+  did not beat the EPSS level (`velocity.py`, tested on 2025).
+- Kaplan-Meier curves (`survival.py`) confirm the precision figures are not
+  biased by recent, unresolved warnings.
 - Hour-level timing against KEV cannot be tested; KEV publishes no listing
   time.
 
@@ -241,9 +244,6 @@ Fix these before writing anything up.
    lead with "nuclei warns 76 days before attacks". Either drop the timing
    claims and keep the yes/no precision tables, or find an attack-time source
    that is not rule-gated.
-1. `PLAN.md` methods never ran: Kaplan-Meier survival for lead time and the
-   velocity signal (question 7). Questions 6 and 8 are now answered by
-   `kev_stability.py`.
 1. The GPM paper's EPSS v5 link is unverified. TIBlender (arXiv 2606.04580)
    was checked: it watches X, Reddit, Telegram and Discord, not Hacker News,
    and reports no measured lead times.
