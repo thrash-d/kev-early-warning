@@ -5,14 +5,22 @@ EPSS through 2026-10-16 (v2026.06.15). Rule, arms and baselines are in `FINDINGS
 
 | Arm | Alerts | Per month | Hits so far, KEV | Hits so far, KEV or honeypot | Matured | Precision, matured | Study: per month, precision |
 |---|---|---|---|---|---|---|---|
-| rule | 1 | 30.4 | 0 | 0 | 0 | n/a | 40.8, 16.8% |
-| epss | 0 | 0.0 | 0 | 0 | 0 | n/a | 36.5, 7.9% |
-| rule, CVSS 7+ not XSS | 1 | 30.4 | 0 | 0 | 0 | n/a | 30.1, 20.3% |
+| rule | 2 | n/a | 0 | 0 | 0 | n/a | 40.8, 16.8% |
+| poc_or_hn | 1 | n/a | 0 | 0 | 0 | n/a | 36.0, 11.2% |
+| epss | 0 | n/a | 0 | 0 | 0 | n/a | 32.0, 7.5% |
+| epss_0.05 | 0 | n/a | 0 | 0 | 0 | n/a | n/a |
+| epss_0.03 | 0 | n/a | 0 | 0 | 0 | n/a | n/a |
+| epss_0.02 | 0 | n/a | 0 | 0 | 0 | n/a | n/a |
+| rule, CVSS 7+ not XSS | 1 | n/a | 0 | 0 | 0 | n/a | 30.1, 20.3% |
 
-Hits so far is a floor until each alert's 180 days pass. The CVSS 7+ row was added after the backtest and uses NVD's current scores, so it is a follow-up test, not the pre-registered one.
+EPSS arm closest to the rule's volume so far: epss. The verdict compares the rule with whichever EPSS arm is closest at the end of the run.
+
+Hits so far is a floor until each alert's 180 days pass. Per month shows after 14 days. Precision brackets are 95% Wilson intervals. Rows other than rule and epss were added on 2026-10-16 before any outcome; see `FINDINGS.md`.
 
 Recent alerts:
 
 | CVE | Arm | Trigger | Signal | Published | KEV | Honeypot |
 |---|---|---|---|---|---|---|
+| CVE-2026-96889 | poc_or_hn | hn | 2026-10-16 | 2026-09-23 |  |  |
+| CVE-2026-108578 | rule | nuclei | 2026-10-16 | 2026-10-11 |  |  |
 | CVE-2026-76268 | rule | nuclei | 2026-10-16 | 2026-10-07 |  |  |

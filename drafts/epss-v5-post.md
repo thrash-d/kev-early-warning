@@ -1,7 +1,7 @@
 # EPSS v5 quietly stopped crossing your 0.10 line
 
 Draft for Medium. Numbers from `epss_v5.py` as of 2026-10-16. Chart:
-`drafts/epss-v5.png`. Lines marked AUTHOR need a real detail.
+`drafts/img/epss-v5.png`. Lines marked AUTHOR need a real detail.
 
 ---
 
@@ -11,7 +11,7 @@ code.
 
 On 2026-06-15 the daily EPSS files switched to a new model, version
 v2026.06.15. Empirical Security announced EPSS v5 a month earlier, so this
-is almost certainly v5 going live. I've been pulling every daily EPSS file
+is very likely v5 going live. I've been pulling every daily EPSS file
 back to 2021 for a bigger project, so I could line up the old model and the
 new one on the same kind of bug.
 
@@ -33,7 +33,7 @@ Under v5:
 - August: 17%
 - September: 6%
 
-![Share of new CVEs at or above 0.10 two weeks after a nuclei template, by month](epss-v5.png)
+![Share of new CVEs at or above 0.10 two weeks after a nuclei template, by month](img/epss-v5.png)
 
 ## It still sees the exploit code
 

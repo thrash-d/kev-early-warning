@@ -147,24 +147,44 @@ I only use whether a CVE got tagged, not when.
 ## I'm testing it live
 
 Backtests are easy to fool yourself with. So on 2026-10-16 I wrote the rule
-down and committed it to git before it fired once. It runs every day on new
-CVEs for 90 days, with an EPSS arm next to it for comparison, and nobody
-touches it. The commit history timestamps every alert.
+down and committed it to git at 00:32, a minute before the first run. It
+runs every day on new CVEs for 90 days, and the commit history timestamps
+every alert.
+
+It tests two versions of the rule:
+
+- The one this post leads with: a 2nd-author PoC or a Hacker News mention.
+- A second author or a nuclei template, which the honeypot numbers above
+  favor.
+
+Each one is compared with EPSS at whichever threshold, from 0.02 to 0.10,
+gives about the same number of alerts. A hit means KEV or a honeypot
+sighting within 180 days, which is stricter than the one-year KEV window in
+the table up top. On that scoring, the backtest puts the headline rule at
+36 alerts a month and 11.2%.
+
+Later that same day, before any alert had an outcome, I added the Hacker
+News version, the lower EPSS thresholds and a CVSS filter. The first plan
+only compared against EPSS at 0.10, which turned out to fire so rarely
+under the new model that the comparison couldn't have a winner. The
+amendment and the reason for it are in the repo with their timestamps.
 
 Results land in January, with final scoring in July once every alert has
 had 180 days to play out. I'll post them either way.
 
 [AUTHOR: link to the repo, once public.]
 
-One thing to watch if you use a fixed EPSS threshold. EPSS v5 went live in
-June 2026, and it scores new bugs on a different scale. It still reacts to
-exploit code, but a new nuclei template now lifts a score about four times
-where the old model lifted it about a hundred. In September, only 6% of new
-CVEs with a fresh template reached 0.10 within two weeks, down from 25% to
-60% a month before. If you alert at 0.10, you'll get far fewer alerts on new
-bugs. About 0.05 gets you the old volume.
+One thing to watch if you use a fixed EPSS threshold. On 2026-06-15 the
+daily EPSS files switched to a new model, which is very likely the EPSS v5
+that Empirical Security announced in May. It scores new bugs on a different
+scale. It still reacts to exploit code, but a new nuclei template now lifts
+a score about four times where the old model lifted it about a hundred. In
+September, only 6% of new CVEs with a fresh template reached 0.10 within
+two weeks. In August it was 17%, and under the old model it was 25% to 60%
+every month. If you alert at 0.10, you'll get far fewer alerts on new bugs.
+About 0.05 gets you the old volume.
 
-![Share of new CVEs at EPSS 0.10 or above two weeks after a nuclei template, by month](epss-v5.png)
+![Share of new CVEs at EPSS 0.10 or above two weeks after a nuclei template, by month](img/epss-v5.png)
 
 Lower scores aren't wrong by themselves. Whether v5 is right to be quieter
 is one of the things the live test will show.
