@@ -27,7 +27,7 @@ The short version:
 - At a matched budget of about 27 alerts a month on CVEs at most 90 days
   old, "a 2nd independent GitHub author publishes a PoC, or the CVE is
   mentioned on Hacker News" caught 22.6% of fresh KEV listings in advance at
-  11.8% precision. EPSS at 0.10 caught 8.2% at 5.0%.
+  11.8% precision. EPSS at 0.10 caught 7.9% at 5.0%.
 - Ranking skill held steady through the 2026 CVE surge. Top-5% recall of the
   next 30 days' KEV listings stayed near 30% every year from 2023 to 2026.
 

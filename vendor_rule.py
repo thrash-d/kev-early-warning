@@ -3,6 +3,8 @@
 Same window, age limit and outcome as the precision table in honeypot.py. Run honeypot.py first;
 it builds the circl table.
 """
+import csv
+
 import duckdb
 
 PUB_START, END = "2024-11-01", "2026-04-14"
@@ -35,12 +37,16 @@ n, p = q("SELECT count(*), avg(hit::INT) FROM alerts")[0]
 print(f"Rule alerts {PUB_START} to {END}: {n} ({n / months:.1f}/month), precision KEV or honeypot {p:.1%}")
 
 
+chart_rows = []  # viz/where_rule.csv, read by post_charts.py
+
+
 def table(title, expr, min_n=10, limit=25):
     print(f"\n== {title}: alerts, hits, precision (groups with at least {min_n} alerts)")
     for g, cnt, hits in q(f"""SELECT {expr} AS g, count(*), sum(hit::INT) FROM alerts GROUP BY 1
                               HAVING count(*) >= {min_n} ORDER BY sum(hit::INT)::DOUBLE / count(*) DESC, 2 DESC
                               LIMIT {limit}"""):
-        print(f"   {str(g):28} {cnt:4} {hits:4} {hits / cnt:6.1%}")
+        print(f"   {g!s:28} {cnt:4} {hits:4} {hits / cnt:6.1%}")
+        chart_rows.append((title, g, cnt, hits))
 
 
 table("First signal", "kind")
@@ -52,3 +58,6 @@ table("CWE", "coalesce(cwe, '(none)')", min_n=15)
 table("CVSS band by half of the window", """CASE WHEN fs < DATE '2025-08-01' THEN '1st' ELSE '2nd' END || ' half, ' ||
       CASE WHEN cvss31 >= 9 THEN '9-10' WHEN cvss31 >= 7 THEN '7-8.9' ELSE 'under 7 or none' END""")
 table("CVSS 3.1 at least 7, or none, and not XSS", """coalesce(cvss31, 10) >= 7 AND coalesce(cwe, '') <> 'CWE-79'""", min_n=1)
+
+with open("viz/where_rule.csv", "w", newline="", encoding="utf-8") as fh:
+    csv.writer(fh).writerows([("split", "group", "alerts", "hits"), ("All", "all", n, round(p * n))] + chart_rows)

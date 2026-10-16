@@ -287,14 +287,16 @@ alerts per month at 8.93% precision.
 HN and the 2nd-owner PoC rule catch different CVEs. Of 643 fresh KEV CVEs,
 5.0% were caught by both, 12.9% by the PoC rule only, and 4.7% by HN only.
 
-Equal alert budget, CVEs at most 90 days old, 365-day follow-up:
+Equal alert budget, CVEs at most 90 days old, 365-day follow-up
+(`export_viz.py`, `viz/budget.csv`). EPSS crossings on model-switch days are
+left out of both its alerts and its fresh POD:
 
 | Rule | Alerts/month | Precision | Fresh POD |
 |---|---|---|---|
 | 2nd-owner PoC or HN mention | 26.8 | 11.83% | 22.6% |
-| EPSS >= 0.10 | 28.4 | 4.97% | 8.2% |
+| EPSS >= 0.10 | 28.4 | 4.97% | 7.9% |
 
-At the same alert volume, the two free public signals catch 2.8x as many fresh
+At the same alert volume, the two free public signals catch 2.9x as many fresh
 KEV CVEs before listing, at 2.4x the precision.
 
 ## Ransomware use

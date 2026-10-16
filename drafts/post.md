@@ -1,6 +1,7 @@
 # EPSS doesn't warn you about new bugs, and two free signals do
 
-Draft. Numbers come from `FINDINGS.md` as of 2026-10-16. Lines marked TODO
+Draft. Numbers come from `FINDINGS.md` as of 2026-10-16. Charts are in
+`drafts/img/`, drawn by `post_charts.py`. Lines marked TODO
 wait for the live watch to finish (alerts through 2027-01-13, scoring
 2027-07-12). Lines marked AUTHOR need a real detail.
 
@@ -29,8 +30,14 @@ going public. In 2026 the median is 4 days.
 So the window is small before any signal shows up. A lot of what people read
 as EPSS "predicting" exploitation is EPSS catching up.
 
-You can see it in the scores. Line every KEV CVE up on its listing day and
-EPSS is flat for the 60 days before, then jumps. The jump shows up with the
+You can see it in the scores. Line up every CVE that CISA listed within 90
+days of publication on its listing day. The share at 0.10 or above creeps
+along for two months, then goes from 14% on the listing day to 32% the day
+after.
+
+![Share of fresh KEV CVEs at EPSS 0.10 or above, by day relative to listing](img/epss-catches-up.png)
+
+The jump shows up with the
 2023 model and stays in every model since. It isn't there under the 2022
 model. The EPSS v3 paper lists KEV membership as one of its inputs, so part
 of the score is the catalog you were trying to get ahead of.
@@ -54,9 +61,11 @@ compared at roughly the same volume.
 | Rule | Alerts/month | Hit rate | Caught before KEV |
 |---|---|---|---|
 | A 2nd GitHub author publishes a PoC, or the CVE hits Hacker News | 26.8 | 11.8% | 22.6% |
-| EPSS reaches 0.10 | 28.4 | 5.0% | 8.2% |
+| EPSS reaches 0.10 | 28.4 | 5.0% | 7.9% |
 
-Same alert load. The two free public signals catch 2.8 times as many CVEs
+![Same alert load: the free rule flags 22.6% of new KEV entries early, EPSS 7.9%](img/head-to-head.png)
+
+Same alert load. The two free public signals catch 2.9 times as many CVEs
 before CISA lists them, and an alert is 2.4 times as likely to be real.
 
 "Hit rate" means the CVE landed in KEV within a year. KEV misses a lot (more
@@ -81,9 +90,34 @@ It held up when I tried to break it:
 - I checked whether stars and forks beat authorship. At the same volume,
   they didn't.
 
+Here's what that looks like on real bugs. These are three of the longest
+leads, so they're the best case, not the typical one. When a 2nd-author PoC
+beats CISA, the median lead is 8 days, and a quarter of the time it's more
+than 24. EPSS's median lead is longer, 13 days, but it warns on less than
+half as many of these CVEs: 53 against 115.
+
+![Ivanti, Veeam and WinRAR: the rule fired 106 to 163 days before CISA listed them](img/timelines.png)
+
+Ivanti Endpoint Manager is the cleanest one. Exploit code from two different
+authors and a nuclei template were public by mid-June 2024. EPSS sat at
+0.0007 for the next three and a half months. CISA listed it on October 2.
+Two days later EPSS was at 0.36.
+
 A rate-of-change rule on EPSS didn't help either. I tuned "the score jumped
 10x in a week" on 2022 to 2024 and ran it once on 2025. It fired more often
 than the plain 0.10 rule and was right less often.
+
+## Where to trust it
+
+Not every alert is equal. Over a year and a half of alerts, the hit rate
+swings from 25% on critical bugs to 4% on cross-site scripting.
+
+![Rule hit rate by CVE type, from 25% on CVSS 9-10 to 4% on XSS](img/where-it-works.png)
+
+The critical-bug number held in both halves of the window. Dropping XSS and
+anything under CVSS 7 cuts a quarter of the alerts and only a tenth of the
+hits. I picked that filter after seeing the data, so it's in the live test
+as a second check, not the main one.
 
 ## The bugs nothing warns you about
 
@@ -107,6 +141,8 @@ its honeypots have caught being exploited, 689 aren't in KEV.
 
 The gaps are consumer routers and CVEs with no product mapping. TOTOLINK: 13
 of 13 missing. Wavlink: 7 of 7. CVEs without a CPE in NVD: 81 of 82.
+
+![70% of exploited CVEs seen by honeypots aren't in KEV, by vendor](img/kev-gap.png)
 
 That last one matters for anyone matching vulnerabilities to an asset
 inventory, because 41.5% of CVEs from 2025 on that have a public PoC have no
@@ -138,6 +174,8 @@ live in June 2026, and since August it has mostly stopped lifting new CVEs
 past 0.10, even after a nuclei template lands. Under the old model, 25% to
 60% of fresh CVEs with a new template crossed 0.10 within two weeks. In
 September it was 6%.
+
+![Share of new CVEs at EPSS 0.10 or above two weeks after a nuclei template, by month](epss-v5.png)
 
 It still sees the exploit code. Nearly every one of those CVEs went up
 after its template landed. It just goes up about four times where the old

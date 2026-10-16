@@ -27,8 +27,6 @@ from datetime import date, datetime, timedelta, timezone
 from itertools import pairwise
 from pathlib import Path
 
-import duckdb
-
 from circl_build import API, FIELDS, family
 from ingest import nvd_rows
 from signals import SRC, current_snapshot_rows, historical_snapshot_rows, nuclei

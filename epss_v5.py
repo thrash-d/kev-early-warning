@@ -85,10 +85,10 @@ for t in (0.10, 0.05, 0.03, 0.02):
         GROUP BY 1 ORDER BY 1"""))
 
 # Chart for drafts/epss-v5-post.md, in the Thrash'd palette.
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
 fig, ax = plt.subplots(figsize=(9, 4.5), facecolor="#141414")
 ax.set_facecolor("#141414")
