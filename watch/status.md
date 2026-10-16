@@ -13,7 +13,7 @@ EPSS through 2026-10-16 (v2026.06.15). Rule, arms and baselines are in `FINDINGS
 | epss_0.02 | 0 | n/a | 0 | 0 | 0 | n/a | n/a |
 | rule, CVSS 7+ not XSS | 1 | n/a | 0 | 0 | 0 | n/a | 30.1, 20.3% |
 
-EPSS arm closest to the rule's volume so far: epss. The verdict compares the rule with whichever EPSS arm is closest at the end of the run.
+EPSS arm closest in volume so far: epss for rule, epss for poc_or_hn. The verdict compares each with whichever EPSS arm is closest to it at the end of the run.
 
 Hits so far is a floor until each alert's 180 days pass. Per month shows after 14 days. Precision brackets are 95% Wilson intervals. Rows other than rule and epss were added on 2026-10-16 before any outcome; see `FINDINGS.md`.
 
