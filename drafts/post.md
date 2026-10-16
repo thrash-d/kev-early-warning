@@ -133,10 +133,14 @@ TODO: the result. Alerts per month, hit rate against KEV or honeypot, and
 the same for the EPSS arm. The pre-registered baselines were 40.8 a month at
 16.8% for the rule and 36.5 a month at 7.9% for EPSS.
 
-TODO: say what happened to the EPSS arm. Fresh-CVE crossings of 0.10 fell
-off a cliff after August 2026, from 20 to 47 a month down to 17 in September
-and 1 in the first half of October. I don't know why yet. Ask the EPSS SIG
-before publishing anything about it.
+There's a twist I didn't plan for. The EPSS arm barely fires. EPSS v5 went
+live in June 2026, and since August it has mostly stopped lifting new CVEs
+past 0.10, even after a nuclei template lands. Under the old model, 25% to
+60% of fresh CVEs with a new template crossed 0.10 within two weeks. In
+September it was 6%. I don't know yet whether that's the model or a feed
+running behind, and I asked the EPSS SIG.
+
+TODO: their answer, and whether v5's quieter scores turned out to be right.
 
 ## What to actually do
 

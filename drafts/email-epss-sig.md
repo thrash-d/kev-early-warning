@@ -40,10 +40,13 @@ Questions:
 2. A recent paper (Akhoundali, Rietveld and Gadyatskaya, arXiv 2609.31004)
    says its GitHub Popularity Metric was integrated into EPSS v5. Can you
    confirm that? Is the 2026-06-15 model switch v5?
-3. Fresh-CVE crossings of 0.10 dropped sharply in my data after August 2026:
-   20 to 47 a month through July, 17 in September, and 1 in the first half of
-   October. Is that expected under the current model, or a sign I'm
-   processing the files wrong?
+3. Since about August 2026, the current model rarely lifts fresh CVEs past
+   0.10. Fresh CVEs at or above 0.10 fell from 66 to 80 a day through
+   mid-August to 26 on 2026-10-14, while the fresh CVE count doubled. Of
+   fresh CVEs that got a nuclei template, 6% reached 0.10 within two weeks
+   in September, against 25% to 60% a month under the previous model. The
+   drop starts two months after the switch. Is an input feed lagging, or is
+   this how the model is meant to behave?
 
 The code and every table are in a repository I can share. I'm happy to send
 the draft write-up or join a SIG call.
