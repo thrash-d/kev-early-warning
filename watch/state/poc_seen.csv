@@ -3638,3 +3638,14 @@ CVE-2026-90817,ctsit/redcap_cve_2026_90817_scan,ctsit,2026-10-16,False
 CVE-2026-94134,MosesOX/POC-CVE-2026-94134,MosesOX,2026-10-16,False
 CVE-2026-96889,lion9453/CVE-2026-96889-nextjs-rce,lion9453,2026-10-16,False
 CVE-2026-97229,OppositDeer/Gitlab-RCE-CVE-2026-97229,OppositDeer,2026-10-16,False
+CVE-2021-22204,cyfrowesny/exiftool-7.44-12.23-exploit-CVE-2021-22204,cyfrowesny,2026-10-16,False
+CVE-2025-53770,thiconickid/sharepoint-zero-day-cs50-cybersecurity,thiconickid,2026-10-16,False
+CVE-2026-53264,b1nhack/CVE-2026-53264,b1nhack,2026-10-16,False
+CVE-2026-24090,wnduddld0513/Lenovo_Qcom_RPMB_Tool,wnduddld0513,2026-10-15,False
+CVE-2026-55781,NT2DEV/CVE-2026-55781-poc,NT2DEV,2026-09-17,False
+CVE-2026-92209,do4choo/CVE-2026-92209_NoMachine_LPE,do4choo,2026-10-16,False
+CVE-2026-99999,MChorfa/csumguard,MChorfa,2026-10-16,False
+CVE-2026-92208,do4choo/CVE-2026-92208_remote_mDNS_overflow,do4choo,2026-10-16,False
+CVE-2026-36213,NT2DEV/CVE-2026-36213-poc,NT2DEV,2026-09-20,False
+CVE-2026-96652,code-zm/plex2shell,code-zm,2026-10-16,False
+CVE-2026-102764,Worthes/CVE-2026-102764-Proof-of-concept,Worthes,2026-10-16,False
