@@ -589,3 +589,44 @@ excluded:
 The 2026 row is right-censored: CVEs published this year can only show fast
 listings so far. Since 2023, about half of KEV entries are listed within a
 week of publication, which leaves little room for any early-warning signal.
+
+## Live watch
+
+Script: `early_watch.py`. Status: `watch/status.md`. Alert ledger:
+`watch/alerts.csv`. Pre-registered on 2026-10-16, before the first run. The
+rule, arms, outcome and baselines below do not change during the run.
+
+- Run window: signals dated 2026-10-16 to 2027-01-13 (90 days). Final
+  scoring on 2027-07-12, when the last alert's 180-day follow-up ends.
+- Rule arm: alert on the first nuclei template or the first 2nd-owner PoC
+  repo for a CVE, whichever comes first. The CVE must be at most 90 days past
+  NVD publication on the signal day, not in KEV, and not yet sighted by
+  Shadowserver honeypots. A CVE whose first signal falls before the start
+  date never alerts.
+- EPSS arm, for comparison: the first day EPSS reaches 0.10, with the same
+  age and status limits. A day whose model version differs from the day
+  before is a model-switch day and raises no EPSS alerts.
+- Outcome: KEV listing or a Shadowserver honeypot "exploited" sighting
+  after the signal day and within 180 days. KEV-only precision is reported
+  too.
+- Signal dates come from the data, not from when a run noticed them:
+  nuclei's first-parent commit time, and GitHub repo creation dates from
+  PoC-in-GitHub. Each run also records the day it found the alert.
+- Once recorded, an alert stays in the ledger even if later data moves its
+  signal date.
+- Repos count once seen, even if deleted later, as in `robustness.py`. Repos
+  created and deleted between two runs are missed.
+- `watch/products.txt` is optional. It only filters a private view
+  (`watch/mine.md`, not in git) and never changes which alerts count.
+
+Expected from the study (`honeypot.py`, signals 2024-11-01 to 2026-04-14):
+
+| Arm | Alerts/month | Precision, KEV only | Precision, KEV or honeypot |
+|---|---|---|---|
+| Rule: 2nd-owner PoC or nuclei | 40.8 | 9.45% | 16.78% |
+| EPSS >= 0.10 | 36.5 | 3.46% | 7.87% |
+
+The rule passes if its KEV-or-honeypot precision beats the EPSS arm's at a
+similar alert volume. Honeypot sighting dates are rule-gated (see "Honeypot
+sightings follow detection rules"), so a hit only means the CVE was tagged
+within 180 days.
