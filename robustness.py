@@ -3,18 +3,17 @@
 PoC filters use only facts known at signal time: repo creation date, fork flag, owner,
 and NVD publication date. Stars and forks are current counts, so they are not used.
 """
-import json
 import random
-from pathlib import Path
 
 import duckdb
+
+from signals import current_snapshot_rows, historical_snapshot_rows
 
 BACKFILL_DAYS = ["2021-11-03", "2022-03-03", "2022-03-25", "2022-06-08"]
 MODEL_SWITCH_DAYS = ["2022-02-04", "2023-03-07", "2025-03-17", "2026-06-15"]
 KEV_START, KEV_END, EVENT_END = "2022-01-01", "2026-10-14", "2025-10-14"
 FOLLOW_UP = 365
 BOOT = 1000
-POC_DIR = Path("data/sources/poc-in-github")
 
 con = duckdb.connect("data/kev.duckdb")
 con.execute("SET enable_progress_bar = false")
@@ -27,51 +26,6 @@ months = q(f"SELECT DATE '{EVENT_END}' - DATE '{KEV_START}'")[0][0] / 30.44
 def load_poc_repos(table, rows):
     con.execute(f"CREATE OR REPLACE TABLE {table} (cve VARCHAR, full_name VARCHAR, owner VARCHAR, created DATE, fork BOOLEAN)")
     con.executemany(f"INSERT INTO {table} VALUES (?, ?, ?, ?, ?)", rows)
-
-
-def current_snapshot_rows():
-    for f in POC_DIR.glob("*/CVE-*.json"):
-        for r in json.loads(f.read_text(encoding="utf-8")):
-            yield (f.stem.upper(), r["full_name"], r["owner"]["login"], r["created_at"][:10], r["fork"])
-
-
-def historical_snapshot_rows(repo=Path("data/sources/poc-history"), since="2021-01-01"):
-    """Every repo listed in any weekly snapshot, including repos later deleted from GitHub."""
-    import subprocess
-    git = lambda *a: subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True,
-                                    encoding="utf-8", check=True).stdout
-    commits = git("log", "--first-parent", "--reverse", f"--since={since}", "--format=%H %cs").split("\n")
-    weekly, seen_week = [], set()
-    for line in filter(None, commits):
-        sha, day = line.split()
-        week = __import__("datetime").date.fromisoformat(day).isocalendar()[:2]
-        if week not in seen_week:
-            seen_week.add(week)
-            weekly.append(sha)
-    seen = set()
-    prev = None
-    for sha in weekly:
-        changed = git("ls-tree", "-r", "--name-only", sha) if prev is None else \
-            git("diff", "--name-only", "--diff-filter=AM", prev, sha)
-        paths = [p for p in changed.split("\n") if p.endswith(".json") and "/CVE-" in p]
-        prev = sha
-        if not paths:
-            continue
-        batch = subprocess.run(["git", "-C", str(repo), "cat-file", "--batch"],
-                               input="\n".join(f"{sha}:{p}" for p in paths).encode(),
-                               capture_output=True, check=True).stdout
-        pos = 0
-        for p in paths:
-            header_end = batch.index(b"\n", pos)
-            size = int(batch[pos:header_end].split()[2])
-            body = batch[header_end + 1:header_end + 1 + size].decode("utf-8")
-            pos = header_end + 1 + size + 1
-            cve = Path(p).stem.upper()
-            for r in json.loads(body or "[]"):
-                key = (cve, r["full_name"])
-                if key not in seen:
-                    seen.add(key)
-                    yield (cve, r["full_name"], r["owner"]["login"], r["created_at"][:10], r.get("fork", False))
 
 
 def poc_variants(table):

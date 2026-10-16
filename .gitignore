@@ -37,3 +37,7 @@ data/sources/*
 !data/sources/p0_itw.csv
 !data/sources/stopransomware.csv
 !data/sources/gharchive/
+
+# Live watch private product list and its matches
+watch/products.txt
+watch/mine.md

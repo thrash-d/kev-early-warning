@@ -630,3 +630,12 @@ The rule passes if its KEV-or-honeypot precision beats the EPSS arm's at a
 similar alert volume. Honeypot sighting dates are rule-gated (see "Honeypot
 sightings follow detection rules"), so a hit only means the CVE was tagged
 within 180 days.
+
+Pre-run check on 2026-10-16, before any scoring. Replaying the watch code
+over signals from 2026-09-15 to 2026-10-14, limited to CVEs published from
+2026-07-08, gives 87 rule alerts and 2 EPSS alerts. The same queries on
+`data/kev.duckdb` give the same counts. The rule's volume is about twice the
+study baseline, in line with the 2026 CVE surge. Fresh-CVE EPSS crossings of
+0.10, from `cve_cross`, ran 20 to 47 a month from 2025-06 to 2026-07, then
+fell to 17 in 2026-09 and 1 in the first half of 2026-10. The EPSS arm may
+fire far below its baseline; the cause is not known yet.
