@@ -1,0 +1,173 @@
+# EPSS doesn't warn you about new bugs, and two free signals do
+
+Draft. Numbers come from `FINDINGS.md` as of 2026-10-16. Lines marked TODO
+wait for the live watch to finish (alerts through 2027-01-13, scoring
+2027-07-12). Lines marked AUTHOR need a real detail.
+
+---
+
+If a bug gets exploited within a few weeks of disclosure, EPSS almost never
+tells you first.
+
+I pulled every daily EPSS file back to April 2021, about 2,000 of them, and
+lined them up against CISA's Known Exploited Vulnerabilities catalog. For
+CVEs that CISA listed within 90 days of publication, EPSS crossed 0.10
+before the listing 15.9% of the time. When it did, it beat CISA by a median
+of 12 days.
+
+That's for the CVEs EPSS had scored at all. Count the ones it hadn't scored
+yet and it drops to 9%.
+
+[AUTHOR: one line on why you went looking. A ticket, an argument, a vendor
+deck that put EPSS on a slide as "early warning"?]
+
+## Most of the time there's no "early" to warn in
+
+Since 2023, about half of KEV entries get listed within a week of the CVE
+going public. In 2026 the median is 4 days.
+
+So the window is small before any signal shows up. A lot of what people read
+as EPSS "predicting" exploitation is EPSS catching up.
+
+You can see it in the scores. Line every KEV CVE up on its listing day and
+EPSS is flat for the 60 days before, then jumps. The jump shows up with the
+2023 model and stays in every model since. It isn't there under the 2022
+model. The EPSS v3 paper lists KEV membership as one of its inputs, so part
+of the score is the catalog you were trying to get ahead of.
+
+That makes one common evaluation mistake worse. If you grade EPSS against
+KEV using today's scores, you're grading it with the answer key stapled on.
+For KEV CVEs listed since 2022, scores from the day before listing put 33%
+above 0.10. Today's scores put 77% there. Point-in-time recall gets
+overstated by 2.3x to 2.9x.
+
+## The comparison that matters is alerts per month
+
+Recall alone is a useless number for a SOC. Alert on everything and you
+catch everything. The real question is what you catch for the alerts you can
+actually work.
+
+So I fixed the budget. Every rule only fires on CVEs that are at most 90
+days old, which is the only window where "early" means anything. Then I
+compared at roughly the same volume.
+
+| Rule | Alerts/month | Hit rate | Caught before KEV |
+|---|---|---|---|
+| A 2nd GitHub author publishes a PoC, or the CVE hits Hacker News | 26.8 | 11.8% | 22.6% |
+| EPSS reaches 0.10 | 28.4 | 5.0% | 8.2% |
+
+Same alert load. The two free public signals catch 2.8 times as many CVEs
+before CISA lists them, and an alert is 2.4 times as likely to be real.
+
+"Hit rate" means the CVE landed in KEV within a year. KEV misses a lot (more
+on that below), so every hit rate here is a floor.
+
+The 2nd-author part does the heavy lifting. One person posting a PoC repo
+means almost nothing. There are accounts that create a repo for every CVE
+the day it drops, and in December 2022 one of them made placeholder repos
+for 4,385 CVEs in four days. All of them are gone now. A second, independent
+author is a different story. That rule alone runs about 13 to 17 alerts a
+month at 12% to 18% precision, depending on how long you wait for the KEV
+listing.
+
+It held up when I tried to break it:
+
+- I replayed weekly snapshots of PoC-in-GitHub to get back repos that were
+  later deleted. 13,561 of 39,376 were gone, and the result held with them
+  in.
+- I dropped any author who'd made repos for 20 or more CVEs in the previous
+  30 days. Precision went slightly up.
+- I split by year and held years out. It held.
+- I checked whether stars and forks beat authorship. At the same volume,
+  they didn't.
+
+A rate-of-change rule on EPSS didn't help either. I tuned "the score jumped
+10x in a week" on 2022 to 2024 and ran it once on 2025. It fired more often
+than the plain 0.10 rule and was right less often.
+
+## The bugs nothing warns you about
+
+Fresh KEV entries come in two kinds, and they behave nothing alike.
+
+230 of them were zero-days a vendor disclosed as already exploited. These are
+mostly memory corruption bugs in Apple, Microsoft and Google products. No
+public signal warns on them, because there's nothing public until the vendor
+says so. Then CISA moves fast: once Microsoft marks a CVE "Exploitation
+Detected", it's in KEV the same day or the next 89% of the time.
+
+The other 413 are where early warning lives. A public PoC came before the
+KEV listing for 41.9% of them.
+
+So if someone sells you early warning on the first kind, ask how.
+
+## KEV misses most of what gets exploited
+
+Shadowserver runs honeypots and tags the CVEs it sees attacked. Of 982 CVEs
+its honeypots have caught being exploited, 689 aren't in KEV.
+
+The gaps are consumer routers and CVEs with no product mapping. TOTOLINK: 13
+of 13 missing. Wavlink: 7 of 7. CVEs without a CPE in NVD: 81 of 82.
+
+That last one matters for anyone matching vulnerabilities to an asset
+inventory, because 41.5% of CVEs from 2025 on that have a public PoC have no
+CPE in NVD. If your scanner matches on CPE, those bugs don't exist for you.
+
+When I score the rules against "KEV or honeypot within 180 days" instead of
+KEV alone, the gap gets wider. A nuclei template or a 2nd-author PoC runs
+about 41 alerts a month at 16.8%. EPSS at 0.10 runs about 36 at 7.9%.
+
+One honest caveat. Shadowserver only tags a CVE after it writes a detection
+rule, and it doesn't tag backwards. So a first sighting can trail the first
+real attack by weeks, and Shadowserver writes rules for bugs it knows how to
+detect, which tilts things toward CVEs with public exploit code. I don't
+trust the honeypot timing numbers, and you won't find them here. Whether a
+CVE got tagged at all is a cleaner question.
+
+## I'm testing it live
+
+Backtests are easy to fool yourself with, so I wrote the rule down and
+committed it to git before the first alert, on 2026-10-16. Then I let it
+run on new CVEs for 90 days without touching it.
+
+TODO: the result. Alerts per month, hit rate against KEV or honeypot, and
+the same for the EPSS arm. The pre-registered baselines were 40.8 a month at
+16.8% for the rule and 36.5 a month at 7.9% for EPSS.
+
+TODO: say what happened to the EPSS arm. Fresh-CVE crossings of 0.10 fell
+off a cliff after August 2026, from 20 to 47 a month down to 17 in September
+and 1 in the first half of October. I don't know why yet. Ask the EPSS SIG
+before publishing anything about it.
+
+## What to actually do
+
+When a nuclei template lands for something you run, scan your own
+internet-facing stuff that day. Don't wait for KEV, and don't wait for EPSS
+to cross a line.
+
+When a second person publishes a PoC for a fresh CVE in your stack, treat it
+like a real alert. It's right about one time in six to eight, which beats
+almost anything else you get for free.
+
+When the vendor says "exploited", patch. CISA is going to agree with them
+tomorrow anyway.
+
+[AUTHOR: optional closing line that circles back to the opening. Something
+like EPSS being good at the job it actually does, ranking the giant backlog,
+just not this one.]
+
+---
+
+Notes for the final pass:
+
+- EPSS ranking skill is real and held steady through the 2026 CVE surge
+  (top-5% recall about 30% every year). Say so somewhere, so this doesn't
+  read as an EPSS hit piece.
+- Methods appendix or link: point-in-time scores only, backfill batches
+  excluded, model-switch days excluded, every number reproducible from the
+  repo.
+- Credit: EPSS (FIRST, first.org/epss), CISA KEV, PoC-in-GitHub (nomi-sec),
+  ProjectDiscovery nuclei-templates, Shadowserver via CIRCL
+  vulnerability-lookup, Hacker News via Algolia. Cite the GPM paper
+  (Akhoundali, Rietveld, Gadyatskaya, arXiv 2609.31004) as the closest prior
+  work on GitHub signals.
+- Send the SIG and GPM drafts first, and fold in what they say.
