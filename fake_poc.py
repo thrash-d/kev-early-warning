@@ -48,3 +48,16 @@ print("  ", q("""
     FROM c JOIN epss b ON b.cve = c.cve AND b.day = c.t - 1 JOIN epss a ON a.cve = c.cve AND a.day = c.t + 30
     WHERE NOT (DATE '2023-03-07' BETWEEN c.t - 1 AND c.t + 30) AND NOT (DATE '2025-03-17' BETWEEN c.t - 1 AND c.t + 30)
       AND NOT (DATE '2026-06-15' BETWEEN c.t - 1 AND c.t + 30)""")[0], "(n, median day-1, median day+30, share rising >=2x)")
+
+print("\n== Share rising >=2x within 30 days, by year of first PoC: deleted-only vs surviving")
+for yr, grp, n, rise in q("""
+    SELECT year(p.first_poc), CASE WHEN p.any_survives THEN 'surviving' ELSE 'deleted-only' END, count(*),
+           avg((a.epss >= 2 * b.epss)::INT)
+    FROM poc_cve p
+    JOIN epss b ON b.cve = p.cve AND b.day = p.first_poc - 1
+    JOIN epss a ON a.cve = p.cve AND a.day = p.first_poc + 30
+    WHERE NOT (DATE '2023-03-07' BETWEEN p.first_poc AND p.first_poc + 30)
+      AND NOT (DATE '2025-03-17' BETWEEN p.first_poc AND p.first_poc + 30)
+      AND NOT (DATE '2026-06-15' BETWEEN p.first_poc AND p.first_poc + 30)
+    GROUP BY ALL ORDER BY 1, 2"""):
+    print(f"   {yr} {grp:12} n={n:5} rising {rise:6.1%}")
