@@ -97,8 +97,8 @@ from the repo root with the venv from `requirements.txt`. Each one reads
    `kev_stability.py`, `survival.py`, `velocity.py`.
 1. `nvd_enrich.py`: table `nvd_enrich`.
 1. `fake_poc.py`, `calibration.py`, `lev.py` (creates table `lev`).
-1. `honeypot.py`: tables `circl` and `ssvc`. Then `detection_lag.py` and
-   `hn_eval.py`, `ssvc_eval.py`.
+1. `honeypot.py`: tables `circl` and `ssvc`. Then `detection_lag.py`,
+   `hn_eval.py`, `ssvc_eval.py` and `epss_v5.py`.
 1. `ransomware_lag.py`, `ransomware_model.py`, `gh_engagement.py` (tables
    `gh_repos` and `gh_daily`), `export_viz.py`.
 
@@ -259,9 +259,10 @@ confirmed that publicly.
    confirm before the dataset ships.
 1. The dashboard artifact link belongs to another account. The page source is
    `viz/index.html`; publishing it again makes a new link.
-1. EPSS fresh-CVE crossings of 0.10 collapsed after 2026-08 (see "Live
-   watch" in `FINDINGS.md`). The cause is unknown. It could be the v5 model,
-   a data delay, or the CVE surge diluting scores.
+1. Since 2026-08, EPSS v5 rarely lifts fresh CVEs to 0.10, even after a
+   nuclei template: 6% within two weeks in 2026-09, against 25% to 60% under
+   the previous model (`epss_v5.py`). It could be the model or a lagging
+   input feed. The SIG email asks.
 
 ## Live watch
 

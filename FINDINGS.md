@@ -627,6 +627,32 @@ within 365 days; POD covers fresh KEV listings in the same window.
 - Answer: no. The rate of EPSS change does not warn earlier than the level
   at a matched alert budget.
 
+## EPSS v5 and fresh CVEs
+
+Script: `epss_v5.py`. Prompted by the live watch's quiet EPSS arm. The
+v2026.06.15 model, switched in on 2026-06-15, is probably the EPSS v5 that
+Empirical Security announced on 2026-05-13.
+
+- The switch cut CVEs at or above 0.10 from 23,069 to 17,041 and at or
+  above 0.50 from 7,193 to 4,249. Both counts have barely moved since:
+  17,306 and 4,329 on 2026-10-14, while scored CVEs grew from 340,247 to
+  388,997.
+- It raised the floor. A new CVE's median score at age 14 days went from
+  about 0.00035 under v2025.03.14 to about 0.0026.
+- Fresh CVEs (at most 90 days old) at or above 0.10 held at 66 to 80 a day
+  through 2026-08-15, then fell to 41 on 2026-09-15 and 26 on 2026-10-14,
+  while fresh scored CVEs doubled from 19,383 to 40,199.
+- It reacts less to public exploit code. Of fresh CVEs that got their first
+  nuclei template, the share at or above 0.10 two weeks later was 25% to 60%
+  each month from 2025-06 to 2026-05. Under v5 it was 40% in 2026-06 (n=10),
+  32% in 2026-07 (n=34), 17% in 2026-08 (n=72) and 6% in 2026-09 (n=48). The
+  median score two weeks after a template fell from 0.04 to 0.16 to about
+  0.02.
+
+The decline starts two months after the switch, not on the switch day, so a
+lagging input feed is as likely a cause as the model itself. This data can't
+tell which. Whether the lower scores are right is what the live watch tests.
+
 ## KEV stability and time to KEV
 
 Script: `kev_stability.py`. History covers 326 snapshots from 2025-01-27.
@@ -700,4 +726,4 @@ over signals from 2026-09-15 to 2026-10-14, limited to CVEs published from
 study baseline, in line with the 2026 CVE surge. Fresh-CVE EPSS crossings of
 0.10, from `cve_cross`, ran 20 to 47 a month from 2025-06 to 2026-07, then
 fell to 17 in 2026-09 and 1 in the first half of 2026-10. The EPSS arm may
-fire far below its baseline; the cause is not known yet.
+fire far below its baseline. See "EPSS v5 and fresh CVEs".
