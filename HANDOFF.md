@@ -44,7 +44,8 @@ attack that Shadowserver honeypots observed.
 | `figures/event_study.png` | Static chart of EPSS around KEV listing |
 | `viz/` | Dashboard datasets and page source |
 | `watch/` | Live watch alert ledger and status, written by `early_watch.py` |
-| `data/watch/` | Live watch working state |
+| `watch/state/` | Live watch working state, committed by the workflow |
+| `data/watch/` | Live watch download cache, not in git |
 | `drafts/` | Unsent post and emails |
 | Dashboard | https://claude.ai/artifact/MPJFym8rwVFX1FhmvBds9c (private until shared). `export_viz.py` writes its data to `viz/`; `viz/index.html` is the page |
 
@@ -274,16 +275,22 @@ with "Run workflow". Disable the workflow after 2027-07-12.
 
 State carries over in `watch/state/`: NVD dates and scores for CVEs
 published since 2026-07-08, every PoC repo seen, first honeypot sightings,
-and each CVE's first EPSS crossing of 0.10. Each run downloads only what is
-new: a shallow PoC-in-GitHub clone, a blob-less nuclei-templates clone,
-EPSS days after the last recorded one, the NVD recent feed (yearly feeds
-weekly), KEV and new CIRCL sightings. Downloads go to `data/watch/`, which
-git ignores. A local run works the same way; pull first, so it starts from
-the workflow's state.
+first Hacker News mentions, and each CVE's first EPSS crossing of 0.10,
+0.05, 0.03 and 0.02. Each run downloads only what is new: a shallow
+PoC-in-GitHub clone, a blob-less nuclei-templates clone, EPSS days after the
+last recorded one, the NVD recent feed (yearly feeds weekly), KEV, new CIRCL
+sightings and Hacker News days since the last complete one. Downloads go to
+`data/watch/`, which git ignores.
 
-For a private view of alerts on software you run, list products in
-`watch/products.txt` and run it locally; matches go to `watch/mine.md`. Git
-ignores both files.
+The workflow is the only runner. Don't commit a local run: two runners
+would fight over `watch/state/`. For a private view of alerts on software
+you run, list products in `watch/products.txt`, pull, run it locally, read
+`watch/mine.md`, then discard the rest with `git checkout -- watch`. Git
+ignores both private files.
+
+The arms and the pass condition are in `FINDINGS.md` under "Live watch",
+including the amendment of 2026-10-16. `watch/state/nvd.csv` (about 2 MB) is
+rewritten daily and grows until July, so repo history grows with it.
 
 ## What comes next
 

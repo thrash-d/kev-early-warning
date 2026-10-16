@@ -785,3 +785,38 @@ study baseline, in line with the 2026 CVE surge. Fresh-CVE EPSS crossings of
 0.10, from `cve_cross`, ran 20 to 47 a month from 2025-06 to 2026-07, then
 fell to 17 in 2026-09 and 1 in the first half of 2026-10. The EPSS arm may
 fire far below its baseline. See "EPSS v5 and fresh CVEs".
+
+### Amendment, 2026-10-16, before any outcome
+
+Everything above stays as written. This amendment was committed on the
+first day of the run, while every alert was still pending, so no outcome
+could have shaped it. Order of events that day: the pre-registration commit
+at 00:32 CDT, the first run at about 00:33, the follow-up CVSS row in the
+afternoon, and this amendment in the evening.
+
+Why: the pass condition asks for "a similar alert volume", but the pre-run
+check found 87 rule alerts against 2 EPSS alerts in a month. Under EPSS v5,
+the 0.10 arm can't reach a similar volume, so the original condition has no
+verdict. Separately, the write-up leads with "2nd-owner PoC or Hacker
+News", which the original arms didn't test.
+
+Added arms, alerted and scored exactly like the original two:
+
+- `poc_or_hn`: the first 2nd-owner PoC repo or Hacker News mention. Hacker
+  News comes from the Algolia API, as in `hn_fetch.py`. Study baseline: 36.0
+  alerts a month at 11.18% KEV or honeypot (`honeypot.py`).
+- `epss_0.05`, `epss_0.03` and `epss_0.02`: first EPSS crossing of each
+  threshold, skipping model-switch days. No study baseline, because v5
+  scores on a different scale from the models in the study window.
+
+Pass condition, replacing "at a similar alert volume": at the end of the
+run window, take the EPSS arm (0.10, 0.05, 0.03 or 0.02) whose alert count
+is closest to the rule's, with a tie going to the higher threshold. The
+rule passes if its KEV-or-honeypot precision beats that arm's. Both are
+reported with 95% Wilson intervals, and the write-up says whether the
+intervals overlap. `poc_or_hn` is judged the same way against the EPSS arm
+closest to its own volume, as a second result.
+
+Baseline correction: the EPSS arm skips model-switch days, but the 36.5 a
+month at 7.87% above didn't. With switch days skipped, `honeypot.py` gives
+32.0 a month at 7.55%, and `watch/status.md` shows that.

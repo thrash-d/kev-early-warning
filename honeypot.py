@@ -39,6 +39,11 @@ signals = {
     "Telegram seen": first_of("source_family = 'telegram'"),
     "SSVC poc": "(SELECT cve, first_poc_ts::DATE AS fs FROM ssvc)",
 }
+# Live-watch arms added on 2026-10-16: the post's headline rule, and EPSS without model-switch days as early_watch.py does.
+signals["2nd owner or HN"] = f"""(SELECT cve, min(fs) AS fs FROM (SELECT * FROM {o2} UNION ALL
+                                 SELECT * FROM {signals['Hacker News']}) GROUP BY cve)"""
+signals["EPSS 0.10 no switch"] = """(SELECT cve, c010 AS fs FROM cve_cross WHERE c010 > first_seen
+                                    AND c010 NOT IN (DATE '2025-03-17', DATE '2026-06-15'))"""
 
 n_att = q("SELECT count(*), median(attack_day - published) FROM attacked")[0]
 print(f"CVEs published since {PUB_START} with honeypot exploitation: {n_att[0]} | median days publication -> first attack: {n_att[1]}")
@@ -56,7 +61,8 @@ for name, src in signals.items():
 print("\n== Precision when the outcome is 'KEV or honeypot-exploited within 180 days'")
 print(f"   signals from {PUB_START} to 2026-04-14, CVE at most 90 days old at signal time, not yet KEV-listed or attacked")
 months = q(f"SELECT (DATE '2026-04-14' - DATE '{PUB_START}') / 30.44")[0][0]
-for name in ("nuclei template", "PoC any repo", "PoC 2nd owner", "EPSS >= 0.10", "Hacker News", "Bluesky seen", "SSVC poc"):
+for name in ("nuclei template", "PoC any repo", "PoC 2nd owner", "EPSS >= 0.10", "Hacker News", "Bluesky seen", "SSVC poc",
+             "2nd owner or HN", "EPSS 0.10 no switch"):
     n, kev_hit, any_hit = q(f"""
         WITH s AS (SELECT * FROM {signals[name]}),
              outcome AS (SELECT cve, min(d) AS d FROM (SELECT cve, date_added AS d FROM kev UNION ALL
