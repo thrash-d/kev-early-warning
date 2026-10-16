@@ -4,7 +4,7 @@ Read this file first. It holds everything the project has learned so far, how
 to rebuild it, what makes it new, and what comes next. Detailed tables live in
 `FINDINGS.md` and the citation map in `PLAN.md`.
 
-Last updated: 2026-10-15.
+Last updated: 2026-10-16.
 
 ## The question
 
@@ -43,6 +43,9 @@ attack that Shadowserver honeypots observed.
 | `data/sources/` | Exploit, vendor, social, honeypot and SSVC sources |
 | `figures/event_study.png` | Static chart of EPSS around KEV listing |
 | `viz/` | Dashboard datasets and page source |
+| `watch/` | Live watch alert ledger and status, written by `early_watch.py` |
+| `data/watch/` | Live watch working state |
+| `drafts/` | Unsent post and emails |
 | Dashboard | https://claude.ai/artifact/Rf4ywkkbqigSd3L7kGJ3Ke (private until shared) |
 
 The `data` folder is about 14 GB. The C: drive had about 22 GB free when the
@@ -95,7 +98,7 @@ from the repo root with the venv from `requirements.txt`. Each one reads
 1. `nvd_enrich.py`: table `nvd_enrich`.
 1. `fake_poc.py`, `calibration.py`, `lev.py` (creates table `lev`).
 1. `honeypot.py`: tables `circl` and `ssvc`. Then `detection_lag.py` and
-   `hn_eval.py`.
+   `hn_eval.py`, `ssvc_eval.py`.
 1. `ransomware_lag.py`, `ransomware_model.py`, `gh_engagement.py` (tables
    `gh_repos` and `gh_daily`), `export_viz.py`.
 
@@ -222,8 +225,8 @@ in `PLAN.md`.
 
 The combination is the contribution: point-in-time EPSS, many free signals,
 precision and alert volume rather than recall alone, and two ground truths
-(KEV and honeypot attacks). The GPM paper's claim that it feeds EPSS v5 is
-unverified.
+(KEV and honeypot attacks). The GPM paper says it feeds EPSS v5; EPSS has not
+confirmed that publicly.
 
 ## Limits to state in any write-up
 
@@ -235,34 +238,57 @@ unverified.
 - Telegram and Exploit-DB timestamps before 2024 look backfilled.
 - Attributing faster PoCs to AI is not supported by this data.
 
-## Open problems from the 2026-10-15 review
+## Open problems
 
-Fix these before writing anything up.
-
-1. Reframe the honeypot study before any write-up. Confirmed: first
-   sightings are rule-gated and late (see "What the research found"). Do not
-   lead with "nuclei warns 76 days before attacks". Either drop the timing
-   claims and keep the yes/no precision tables, or find an attack-time source
-   that is not rule-gated.
-1. The GPM paper's EPSS v5 link is unverified. TIBlender (arXiv 2606.04580)
-   was checked: it watches X, Reddit, Telegram and Discord, not Hacker News,
-   and reports no measured lead times.
-1. EPSS terms of use are unchecked, which blocks the open-dataset deliverable.
+1. The GPM paper's EPSS v5 link rests only on the authors' word. The
+   abstract of arXiv 2609.31004 says "The GPM was integrated into the EPSS
+   version 5." Empirical Security's v5 announcement (2026-05-13) mentions an
+   improved exploit-code classifier and "published repositories and
+   artifacts", but names neither GPM nor GitHub engagement. Treat it as
+   claimed, not confirmed; the draft email to the EPSS SIG asks. The
+   2026-06-15 model switch in the EPSS files is probably v5 going live.
+   TIBlender (arXiv 2606.04580) watches X, Reddit, Telegram and Discord, not
+   Hacker News, and reports no measured lead times.
+1. EPSS terms, checked 2026-10-16. FIRST's usage agreement grants "the use
+   of EPSS scores freely to the public" and asks for attribution where
+   possible, citing first.org/epss or Jacobs et al. 2021. It says nothing
+   about redistribution either way. The FAQ says partner telemetry behind
+   the model cannot be redistributed; the published scores are separate.
+   Republishing a derived dataset (KEV-CVE score histories, crossing dates)
+   with attribution fits the grant. The draft SIG email asks epss-chairs to
+   confirm before the dataset ships.
 1. The dashboard artifact link belongs to another account. The page source is
-   `viz/index.html`.
+   `viz/index.html`; publishing it again makes a new link.
+1. EPSS fresh-CVE crossings of 0.10 collapsed after 2026-08 (see "Live
+   watch" in `FINDINGS.md`). The cause is unknown. It could be the v5 model,
+   a data delay, or the CVE surge diluting scores.
+
+## Live watch
+
+`early_watch.py` is running the pre-registered test from 2026-10-16 to
+2027-01-13, with final scoring on 2027-07-12. Run it from the repo root on
+any day, as often as you like; it resumes from `data/watch/`. A missed day
+costs only the detection date, but repos created and deleted between runs
+are missed, so run it at least weekly. Commit `watch/alerts.csv` and
+`watch/status.md` after each run, so git history timestamps every alert.
+
+It pulls `data/sources/poc-history` and `data/sources/nuclei-templates`,
+which moves those clones past the study cutoff. Study scripts filter by
+date, but tables built from the current snapshot can shift on a rebuild.
+KEV, EPSS and NVD refreshes go to `data/watch/` and leave the study's copies
+alone. For a private view of alerts on software you run, list products in
+`watch/products.txt`; matches go to `watch/mine.md`. Git ignores both files.
 
 ## What comes next
 
-1. Build `early_watch.py`: a local daily script, run by Windows Task
-   Scheduler. Rule: nuclei template or 2nd-owner PoC on a CVE at most 90 days
-   old and not yet in KEV. Score each alert against KEV and Shadowserver
-   honeypot sightings. Write the rule and its start date into `FINDINGS.md`
-   before the first run, then run it for 90 days.
-1. Add an optional product list so alerts filter to software in use.
-1. Turn the one-off queries listed under "Rebuild order" into scripts.
-1. Write the post after the 90-day run. Lead with the KEV gap and the
-   alert-budget comparison, not honeypot lead times. Send a draft to the FIRST EPSS SIG and to the GPM authors at
-   Leiden before publishing.
+1. Keep running `early_watch.py` through 2027-01-13. Check
+   `watch/status.md` against the baselines in `FINDINGS.md`.
+1. Send the drafts in `drafts/` once you have read them: the email to the
+   FIRST EPSS SIG and the email to the GPM authors. Both go out under the
+   Thrash'd name; check the sign-off first.
+1. Finish `drafts/post.md` after the 90-day run. The placeholders marked
+   TODO take the live-watch numbers. It leads with the KEV gap and the
+   alert-budget comparison, not honeypot lead times.
 1. Optional extras: Bluesky timing beyond CIRCL, ransomware.live victim
    timing (check its terms first), and static PNG charts for social posts.
 

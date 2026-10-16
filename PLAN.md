@@ -20,7 +20,7 @@ Novelty review, 2026-10-15, for each finding in `FINDINGS.md`:
 
 | Finding | Status | Closest prior work |
 |---|---|---|
-| 2nd independent PoC owner as an early-warning rule | Partial | Akhoundali, Rietveld, Gadyatskaya, "GPM", arXiv 2609.31004 (2026-09): counts unique GitHub users including stars and forks, F1 about 0.51 against KEV. Reported as an EPSS v5 input; not verified. No lead time, alert volume, or fresh-CVE precision. |
+| 2nd independent PoC owner as an early-warning rule | Partial | Akhoundali, Rietveld, Gadyatskaya, "GPM", arXiv 2609.31004 (2026-09): counts unique GitHub users including stars and forks, F1 about 0.51 against KEV. The authors' abstract says GPM was integrated into EPSS v5; EPSS's v5 announcement does not name it. No lead time, alert volume, or fresh-CVE precision. |
 | Replaying deleted PoC repos | Partial | Robin, Leiden MSc thesis (2026-02): tracks disappearing PoC repos in 2024, no KEV link. |
 | Hacker News mentions as a signal | No prior found | Sabottke et al., USENIX Security 2015 (Twitter). TIBlender, arXiv 2606.04580, not read in full. |
 | Current-score inflation | Published | Paul, IEEE DataPort, DOI 10.21227/bhhs-0994 (2026-06): queue inflation 2.3x to 53.2x. Our recall figure is a replication on a different metric. |
@@ -111,7 +111,8 @@ All sources are public and need no credentials.
 
 - Preprint on arXiv (cs.CR) and a plain-language blog post.
 - Open dataset: EPSS history for KEV CVEs, first-crossing dates, and the KEV
-  change log. Check the EPSS terms of use before redistributing.
+  change log. FIRST's usage agreement allows free use with attribution and is
+  silent on redistribution; confirm with epss-chairs before release.
 - Static visualizer: per-CVE timeline, threshold slider with tradeoff curve,
   and the event-study chart.
 - Scripts that rebuild every number from the raw files.
