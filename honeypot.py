@@ -56,7 +56,7 @@ for name, src in signals.items():
 print("\n== Precision when the outcome is 'KEV or honeypot-exploited within 180 days'")
 print(f"   signals from {PUB_START} to 2026-04-14, CVE at most 90 days old at signal time, not yet KEV-listed or attacked")
 months = q(f"SELECT (DATE '2026-04-14' - DATE '{PUB_START}') / 30.44")[0][0]
-for name in ("PoC any repo", "PoC 2nd owner", "EPSS >= 0.10", "Hacker News", "Bluesky seen", "SSVC poc"):
+for name in ("nuclei template", "PoC any repo", "PoC 2nd owner", "EPSS >= 0.10", "Hacker News", "Bluesky seen", "SSVC poc"):
     n, kev_hit, any_hit = q(f"""
         WITH s AS (SELECT * FROM {signals[name]}),
              outcome AS (SELECT cve, min(d) AS d FROM (SELECT cve, date_added AS d FROM kev UNION ALL

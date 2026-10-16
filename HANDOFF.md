@@ -90,16 +90,17 @@ from the repo root with the venv from `requirements.txt`. Each one reads
    Metasploit, PoC-in-GitHub, Exploit-DB, MSRC, Project Zero and Hacker News.
 1. `robustness.py`: tables `poc_repos`, `poc_repos_hist`, `poc_repos_seen`.
    About 8 minutes.
-1. Analyses: `event_study.py`, `shootout.py`, `rigor.py`, `inflation.py`.
+1. Analyses: `event_study.py`, `shootout.py`, `rigor.py`, `inflation.py`,
+   `kev_stability.py`.
 1. `nvd_enrich.py`: table `nvd_enrich`.
 1. `fake_poc.py`, `calibration.py`, `lev.py` (creates table `lev`).
-1. `honeypot.py`: tables `circl` and `ssvc`. Then `detection_lag.py`.
+1. `honeypot.py`: tables `circl` and `ssvc`. Then `detection_lag.py` and
+   `hn_eval.py`.
 1. `ransomware_model.py`, `export_viz.py`.
 
 Still one-off queries with no script: tables `gh_repos` and `gh_daily` (load
-the GH Archive CSVs and rename `created_at_utc` to `created_at`), Hacker News
-scoring, the signal-combination coverage table, the vendor zero-day split and
-the bulk-owner filter test.
+the GH Archive CSVs and rename `created_at_utc` to `created_at`), the vendor
+zero-day split table and the bulk-owner filter test.
 
 A recurring bug: `avg(condition)` in DuckDB skips rows where the condition is
 NULL, which happens on a LEFT JOIN with no match. Wrap every such condition in
@@ -243,17 +244,17 @@ Fix these before writing anything up.
    lead with "nuclei warns 76 days before attacks". Either drop the timing
    claims and keep the yes/no precision tables, or find an attack-time source
    that is not rule-gated.
-1. Several `FINDINGS.md` numbers come from inline queries with no script:
-   the HN deployable rule, the PoC-or-HN combination, the zero-day split and
-   the bulk-owner filter.
-1. `PLAN.md` methods never ran: Kaplan-Meier survival for lead time, the
-   velocity signal (question 7), time to KEV by year (question 8), and KEV
-   date rewrites and removals (question 6).
+1. Two `FINDINGS.md` results still come from inline queries with no script:
+   the vendor zero-day split and the bulk-owner filter. `hn_eval.py`,
+   `inflation.py` and the per-year split in `fake_poc.py` now cover the
+   others, and all of them reproduce.
+1. `PLAN.md` methods never ran: Kaplan-Meier survival for lead time and the
+   velocity signal (question 7). Questions 6 and 8 are now answered by
+   `kev_stability.py`.
 1. The GPM paper's EPSS v5 link is unverified. TIBlender (arXiv 2606.04580)
    was checked: it watches X, Reddit, Telegram and Discord, not Hacker News,
    and reports no measured lead times.
 1. EPSS terms of use are unchecked, which blocks the open-dataset deliverable.
-1. No README.
 1. The dashboard artifact link belongs to another account. The page source is
    `viz/index.html`.
 

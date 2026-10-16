@@ -61,7 +61,7 @@ write("kev_gap.csv", ["vendor", "not_in_kev", "in_kev"], q("""
     WITH h AS (SELECT DISTINCT cve FROM circl WHERE type = 'exploited' AND source_family = 'shadowserver_honeypot')
     SELECT coalesce(n.cpe_vendor, '(no CPE)') v, count(*) FILTER (h.cve NOT IN (SELECT cve FROM kev)) nk,
            count(*) FILTER (h.cve IN (SELECT cve FROM kev))
-    FROM h JOIN nvd n USING (cve) GROUP BY 1 ORDER BY nk DESC LIMIT 12"""))
+    FROM h JOIN nvd n USING (cve) GROUP BY 1 ORDER BY nk DESC, 1 LIMIT 12"""))
 
 write("event.csv", ["cohort", "t", "median_epss", "share_ge_010"], q(f"""
     SELECT CASE WHEN k.date_added - n.published <= 90 THEN 'Published ≤90 days before'
