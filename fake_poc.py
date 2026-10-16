@@ -61,3 +61,13 @@ for yr, grp, n, rise in q("""
       AND NOT (DATE '2026-06-15' BETWEEN p.first_poc AND p.first_poc + 30)
     GROUP BY ALL ORDER BY 1, 2"""):
     print(f"   {yr} {grp:12} n={n:5} rising {rise:6.1%}")
+
+print("\n== Live-Hack-CVE placeholder wave")
+print("  ", q("""
+    SELECT count(DISTINCT cve), min(created), max(created),
+           count(DISTINCT cve) FILTER (EXISTS (SELECT 1 FROM poc_repos p WHERE p.cve = h.cve AND p.full_name = h.full_name))
+    FROM poc_repos_seen h WHERE owner = 'Live-Hack-CVE'""")[0], "(CVEs, first repo, last repo, CVEs with a surviving repo)")
+print("  ", q("""
+    SELECT count(*), count(*) FILTER (NOT any_survives) FROM poc_cve
+    WHERE cve IN (SELECT cve FROM poc_repos_seen WHERE owner = 'Live-Hack-CVE')""")[0],
+      "(in the analysis set above, deleted-only)")

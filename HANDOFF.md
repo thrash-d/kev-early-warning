@@ -96,11 +96,8 @@ from the repo root with the venv from `requirements.txt`. Each one reads
 1. `fake_poc.py`, `calibration.py`, `lev.py` (creates table `lev`).
 1. `honeypot.py`: tables `circl` and `ssvc`. Then `detection_lag.py` and
    `hn_eval.py`.
-1. `ransomware_model.py`, `export_viz.py`.
-
-Still one-off queries with no script: tables `gh_repos` and `gh_daily` (load
-the GH Archive CSVs and rename `created_at_utc` to `created_at`), the vendor
-zero-day split table and the bulk-owner filter test.
+1. `ransomware_lag.py`, `ransomware_model.py`, `gh_engagement.py` (tables
+   `gh_repos` and `gh_daily`), `export_viz.py`.
 
 A recurring bug: `avg(condition)` in DuckDB skips rows where the condition is
 NULL, which happens on a LEFT JOIN with no match. Wrap every such condition in
@@ -182,8 +179,8 @@ Other findings:
 - CISA's ransomware flag lags KEV listing by a median 352 days. A PoC before
   listing raises the chance of a later ransomware tag 1.7x. A listing-day
   model reaches AUC 0.62; consumer and mobile vendors are almost never tagged.
-- One account, Live-Hack-CVE, created placeholder repos for 1,477 CVEs in
-  2022. Outside that wave, EPSS reacts to later-deleted PoCs as often as
+- One account, Live-Hack-CVE, created placeholder repos for 4,385 CVEs over
+  four days in December 2022, 1,477 of them in the analysis set. Outside that wave, EPSS reacts to later-deleted PoCs as often as
   to surviving ones in 2023 and 2025, but about a third as often in 2024 and
   2026.
 - Median days from CVE publication to first PoC, by year (`viz/poc_speed.csv`):
@@ -244,10 +241,6 @@ Fix these before writing anything up.
    lead with "nuclei warns 76 days before attacks". Either drop the timing
    claims and keep the yes/no precision tables, or find an attack-time source
    that is not rule-gated.
-1. Two `FINDINGS.md` results still come from inline queries with no script:
-   the vendor zero-day split and the bulk-owner filter. `hn_eval.py`,
-   `inflation.py` and the per-year split in `fake_poc.py` now cover the
-   others, and all of them reproduce.
 1. `PLAN.md` methods never ran: Kaplan-Meier survival for lead time and the
    velocity signal (question 7). Questions 6 and 8 are now answered by
    `kev_stability.py`.
