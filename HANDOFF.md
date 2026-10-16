@@ -266,23 +266,28 @@ confirmed that publicly.
 ## Live watch
 
 `early_watch.py` is running the pre-registered test from 2026-10-16 to
-2027-01-13, with final scoring on 2027-07-12. Run it from the repo root on
-any day, as often as you like; it resumes from `data/watch/`. A missed day
-costs only the detection date, but repos created and deleted between runs
-are missed, so run it at least weekly. Commit `watch/alerts.csv` and
-`watch/status.md` after each run, so git history timestamps every alert.
+2027-01-13, with final scoring on 2027-07-12. The `live-watch` GitHub
+Actions workflow runs it daily at 15:17 UTC and commits `watch/`, so git
+history timestamps every alert. Start a run by hand from the Actions tab
+with "Run workflow". Disable the workflow after 2027-07-12.
 
-It pulls `data/sources/poc-history` and `data/sources/nuclei-templates`,
-which moves those clones past the study cutoff. Study scripts filter by
-date, but tables built from the current snapshot can shift on a rebuild.
-KEV, EPSS and NVD refreshes go to `data/watch/` and leave the study's copies
-alone. For a private view of alerts on software you run, list products in
-`watch/products.txt`; matches go to `watch/mine.md`. Git ignores both files.
+State carries over in `watch/state/`: NVD dates and scores for CVEs
+published since 2026-07-08, every PoC repo seen, first honeypot sightings,
+and each CVE's first EPSS crossing of 0.10. Each run downloads only what is
+new: a shallow PoC-in-GitHub clone, a blob-less nuclei-templates clone,
+EPSS days after the last recorded one, the NVD recent feed (yearly feeds
+weekly), KEV and new CIRCL sightings. Downloads go to `data/watch/`, which
+git ignores. A local run works the same way; pull first, so it starts from
+the workflow's state.
+
+For a private view of alerts on software you run, list products in
+`watch/products.txt` and run it locally; matches go to `watch/mine.md`. Git
+ignores both files.
 
 ## What comes next
 
-1. Keep running `early_watch.py` through 2027-01-13. Check
-   `watch/status.md` against the baselines in `FINDINGS.md`.
+1. Check `watch/status.md` now and then against the baselines in
+   `FINDINGS.md`. The workflow keeps it current.
 1. The emails in `drafts/` will not be sent, so the questions they ask in
    the open problems above stay unanswered unless the data answers them.
 1. Finish `drafts/post.md` after the 90-day run. The placeholders marked

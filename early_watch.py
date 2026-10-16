@@ -2,13 +2,16 @@
 
 Run from the repo root on any day; each run picks up where the last one stopped. A run refreshes the
 public inputs, adds new alerts to watch/alerts.csv, rescores every alert against KEV and Shadowserver
-honeypot sightings, and rewrites watch/status.md. Working state lives in data/watch/, so the study's
-own inputs under data/ stay at their cutoff.
+honeypot sightings, and rewrites watch/status.md. Working state lives in watch/state/, which is
+committed so a GitHub Actions run can pick it up. Downloads go to data/watch/, which git ignores, and
+the study's own inputs under data/ stay at their cutoff.
 
 Both arms were fixed before the first run.
   rule: first nuclei template or 2nd-owner PoC repo.
   epss: first EPSS >= 0.10, skipping model-switch days. This is the comparison arm.
 Both require the CVE to be at most 90 days past NVD publication and not yet in KEV or sighted.
+status.md also reports rule alerts with CVSS 3.1 of 7 or more (or none) and a CWE other than
+CWE-79, added on 2026-10-16 after the backtest in vendor_rule.py. It uses NVD's current values.
 
 Optional: list products or vendors in watch/products.txt, one per line. Matching alerts go to
 watch/mine.md, which git ignores. The list never changes which alerts count.
@@ -34,14 +37,16 @@ START = date(2026, 10, 16)
 RUN_DAYS, MAX_AGE, FOLLOW_UP, EPSS_T = 90, 90, 180, 0.10
 WINDOW = START - timedelta(days=100)  # oldest publication date an alert can need
 ROOT = Path(__file__).parent
-STATE, OUT = ROOT / "data" / "watch", ROOT / "watch"
+OUT = ROOT / "watch"
+STATE, CACHE = OUT / "state", ROOT / "data" / "watch"
 POC_REPO = SRC / "poc-history"
 KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 EPSS_URL = "https://epss.empiricalsecurity.com/epss_scores-{}.csv.gz"
 NVD_URL = "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{}.json.gz"
 LEDGER = ["cve", "arm", "trigger", "signal_date", "detected", "published"]
-# Study baselines from honeypot.py: alerts per month, precision KEV only, precision KEV or honeypot (180 days).
-EXPECTED = {"rule": (40.8, 0.0945, 0.1678), "epss": (36.5, 0.0346, 0.0787)}
+NVD_FIELDS = ["cve", "published", "cpe_vendor", "cpe_product", "cvss31", "cwe", "description"]
+# Study baselines: alerts per month, precision KEV or honeypot (180 days). honeypot.py; the filtered row vendor_rule.py.
+EXPECTED = {"rule": (40.8, 0.1678), "epss": (36.5, 0.0787), "rule, CVSS 7+ not XSS": (30.1, 0.203)}
 
 
 def utc_day(ts):
@@ -66,6 +71,12 @@ def qualifies(day, published, kev_day, sighted_day):
 
 def hit(day, outcome_day):
     return outcome_day is not None and day < outcome_day <= day + timedelta(days=FOLLOW_UP)
+
+
+def severe(nvd_row):
+    """The filter added after vendor_rule.py: CVSS 3.1 of 7 or more, or none yet, and not XSS."""
+    cvss = nvd_row.get("cvss31")
+    return (not cvss or float(cvss) >= 7) and nvd_row.get("cwe") != "CWE-79"
 
 
 def fetch(url, dest):
@@ -94,26 +105,31 @@ def write_csv(path, fields, rows):
 # ---- Inputs
 
 def refresh_nvd(state, today):
-    """Merge NVD publication data into data/watch/nvd.csv: yearly feeds weekly, the recent feed every run."""
+    """Merge NVD data into watch/state/nvd.csv: yearly feeds weekly, the recent feed every run."""
     nvd = {r["cve"]: r for r in read_csv(STATE / "nvd.csv")}
     files = []
     if "nvd_full" not in state:
         files = [ROOT / "data" / "nvd" / f"nvdcve-2.0-{y}.json.gz" for y in sorted({WINDOW.year, START.year})]
     elif date.fromisoformat(state["nvd_full"]) <= today - timedelta(days=7):
         for y in sorted({(today - timedelta(days=MAX_AGE + 10)).year, today.year}):
-            fetch(NVD_URL.format(y), STATE / f"nvd-{y}.json.gz")
-            files.append(STATE / f"nvd-{y}.json.gz")
+            fetch(NVD_URL.format(y), CACHE / f"nvd-{y}.json.gz")
+            files.append(CACHE / f"nvd-{y}.json.gz")
     if files:
         state["nvd_full"] = str(today)
-    fetch(NVD_URL.format("recent"), STATE / "nvd-recent.json.gz")
-    files.append(STATE / "nvd-recent.json.gz")
+    fetch(NVD_URL.format("recent"), CACHE / "nvd-recent.json.gz")
+    files.append(CACHE / "nvd-recent.json.gz")
     for row in nvd_rows(files, description=True):
         if row[1] >= str(WINDOW):
-            nvd[row[0]] = {"cve": row[0], "published": row[1], "cpe_vendor": row[7] or "",
-                           "cpe_product": row[8] or "", "description": row[9]}
-    write_csv(STATE / "nvd.csv", ["cve", "published", "cpe_vendor", "cpe_product", "description"],
-              [r.values() for r in nvd.values()])
+            nvd[row[0]] = {"cve": row[0], "published": row[1], "cpe_vendor": row[7] or "", "cpe_product": row[8] or "",
+                           "cvss31": row[3] or "", "cwe": row[6] or "", "description": row[9]}
     return nvd
+
+
+def save_nvd(nvd, alerted):
+    """Descriptions are kept only for alerted CVEs, which keeps the committed file small."""
+    write_csv(STATE / "nvd.csv", NVD_FIELDS,
+              [[r.get(f, "") if f != "description" or c in alerted else "" for f in NVD_FIELDS]
+               for c, r in nvd.items()])
 
 
 def refresh_honeypot(state, today):
@@ -144,13 +160,13 @@ def refresh_honeypot(state, today):
     return {c: date.fromisoformat(d) for c, d in first.items()}
 
 
-def refresh_poc(today):
+def refresh_poc(nvd):
     """Every PoC repo ever seen for recent CVEs, so repos deleted later still count, as in robustness.py."""
     path = STATE / "poc_seen.csv"
     if path.exists():
         rows = {(r["cve"], r["full_name"]): r for r in read_csv(path)}
-        new = (r for y in range(WINDOW.year, today.year + 1)
-               for r in current_snapshot_rows(POC_REPO, years=str(y)))
+        # PoC-in-GitHub files sit under the CVE ID's year, which can predate publication.
+        new = (r for y in sorted({c.split("-")[1] for c in nvd}) for r in current_snapshot_rows(POC_REPO, years=y))
     else:
         rows = {}
         new = historical_snapshot_rows(POC_REPO, since=str(WINDOW))
@@ -165,44 +181,62 @@ def refresh_poc(today):
     return by_cve
 
 
+def epss_file(day):
+    """The day's EPSS file from the study's folder or the download cache, fetched if neither has it."""
+    name = f"epss_scores-{day}.csv.gz"
+    study = ROOT / "data" / "epss" / name
+    if study.exists():
+        return study
+    dest = CACHE / "epss" / name
+    if not dest.exists():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        fetch(EPSS_URL.format(day), dest)
+    return dest
+
+
+def read_epss(path):
+    """(model version, {cve: score}) from one daily file."""
+    with gzip.open(path, "rt") as fh:
+        model = re.search(r"model_version:([^,]+)", fh.readline()).group(1)
+        return model, {r["cve"]: float(r["epss"]) for r in csv.DictReader(fh)}
+
+
 def refresh_epss(today):
-    """New daily EPSS files go to data/watch/epss/; returns first crossings and model-switch days."""
-    (STATE / "epss").mkdir(exist_ok=True)
-    files = {}
-    for d in (ROOT / "data" / "epss", STATE / "epss"):
-        for f in d.glob("epss_scores-*.csv.gz"):
-            day = date.fromisoformat(f.name[12:22])
-            if day >= WINDOW:
-                files[day] = f
-    day = max(files) + timedelta(days=1)
+    """Read EPSS days after the last recorded one; returns first crossings and model-switch days.
+
+    watch/state/epss_cross.csv holds each CVE's first day at or above the threshold. An empty day marks
+    a CVE already at or above it on its first scored day, or on the window's first day, so it never alerts.
+    """
+    models = {date.fromisoformat(r["day"]): r["model"] for r in read_csv(STATE / "epss_models.csv")}
+    cross = {r["cve"]: r["crossed"] for r in read_csv(STATE / "epss_cross.csv")}
+    last = max(models)
+    seen = read_epss(epss_file(last))[1].keys()
+    day = last + timedelta(days=1)
     while day <= today:
-        dest = STATE / "epss" / f"epss_scores-{day}.csv.gz"
         try:
-            fetch(EPSS_URL.format(day), dest)
+            models[day], scores = read_epss(epss_file(day))
         except urllib.error.HTTPError as e:
             if e.code not in (403, 404):  # S3 answers 403 for a file not posted yet
                 raise
-            break
-        files[day] = dest
+            if day >= today - timedelta(days=3):
+                break
+            day += timedelta(days=1)  # EPSS skips the odd day for good
+            continue
+        for cve, score in scores.items():
+            if score >= EPSS_T and cve not in cross:
+                cross[cve] = str(day) if cve in seen else ""
+        seen = scores.keys()
         day += timedelta(days=1)
-    days = sorted(files)
-    models = {}
-    for d in days:
-        with gzip.open(files[d], "rt") as fh:
-            models[d] = re.search(r"model_version:([^,]+)", fh.readline()).group(1)
+    write_csv(STATE / "epss_models.csv", ["day", "model"], sorted(models.items()))
+    write_csv(STATE / "epss_cross.csv", ["cve", "crossed"], sorted(cross.items()))
+    days = sorted(models)
     switches = {d for prev, d in pairwise(days) if models[d] != models[prev]}
-    rows = duckdb.sql(f"""
-        SELECT cve, min(day) AS first_seen, min(day) FILTER (epss >= {EPSS_T}) AS crossed FROM (
-            SELECT cve, epss, strptime(regexp_extract(filename, '(\\d{{4}}-\\d{{2}}-\\d{{2}})', 1), '%Y-%m-%d')::DATE AS day
-            FROM read_csv({[files[d].as_posix() for d in days]!r}, skip=1, header=true, filename=true,
-                          columns={{'cve': 'VARCHAR', 'epss': 'DOUBLE', 'percentile': 'DOUBLE'}}))
-        GROUP BY cve HAVING crossed > first_seen""").fetchall()
-    return {cve: crossed for cve, _, crossed in rows}, switches, days[-1], models[days[-1]]
+    return {c: date.fromisoformat(d) for c, d in cross.items() if d}, switches, days[-1], models[days[-1]]
 
 
 def load_kev():
-    fetch(KEV_URL, STATE / "kev.json")
-    vulns = json.loads((STATE / "kev.json").read_text(encoding="utf-8"))["vulnerabilities"]
+    fetch(KEV_URL, CACHE / "kev.json")
+    vulns = json.loads((CACHE / "kev.json").read_text(encoding="utf-8"))["vulnerabilities"]
     return {v["cveID"]: date.fromisoformat(v["dateAdded"]) for v in vulns}
 
 
@@ -244,16 +278,19 @@ def status(alerts, today, epss_day, epss_model, nvd):
              ("| Arm | Alerts | Per month | Hits so far, KEV | Hits so far, KEV or honeypot | Matured | "
               "Precision, matured | Study: per month, precision |"),
              "|---|---|---|---|---|---|---|---|"]
-    for arm in ("rule", "epss"):
-        rows = [a for a in alerts if a["arm"] == arm]
+    arms = {arm: [a for a in alerts if a["arm"] == arm] for arm in ("rule", "epss")}
+    arms["rule, CVSS 7+ not XSS"] = [a for a in arms["rule"] if severe(nvd.get(a["cve"], {}))]
+    for arm, rows in arms.items():
         kev_hits = sum(a["hit_kev"] for a in rows)
         hits = sum(a["hit"] == "yes" for a in rows)
         matured = [a for a in rows if a["hit"] != "pending"]
         prec = f"{sum(a['hit'] == 'yes' for a in matured) / len(matured):.1%}" if matured else "n/a"
         e = EXPECTED[arm]
         lines.append(f"| {arm} | {len(rows)} | {len(rows) / days * 30.44:.1f} | {kev_hits} | {hits} | "
-                     f"{len(matured)} | {prec} | {e[0]}, {e[2]:.1%} |")
-    lines += ["", "Hits so far is a floor until each alert's 180 days pass. Recent alerts:", "",
+                     f"{len(matured)} | {prec} | {e[0]}, {e[1]:.1%} |")
+    lines += ["", ("Hits so far is a floor until each alert's 180 days pass. The CVSS 7+ row was added after "
+                   "the backtest and uses NVD's current scores, so it is a follow-up test, not the pre-registered one."),
+              "", "Recent alerts:", "",
               "| CVE | Arm | Trigger | Signal | Published | KEV | Honeypot |", "|---|---|---|---|---|---|---|"]
     for a in sorted(alerts, key=lambda a: a["signal_date"], reverse=True)[:40]:
         lines.append(f"| {a['cve']} | {a['arm']} | {a['trigger']} | {a['signal_date']} | {a['published']} | "
@@ -287,11 +324,14 @@ def selftest():
     assert not qualifies(START - timedelta(days=1), START - timedelta(days=5), None, None)
     assert hit(START, START + timedelta(days=180)) and not hit(START, START + timedelta(days=181))
     assert not hit(START, START) and not hit(START, None)
+    assert severe({}) and severe({"cvss31": "7.0", "cwe": "CWE-89"})
+    assert not severe({"cvss31": "6.9"}) and not severe({"cvss31": "9.8", "cwe": "CWE-79"})
 
 
 if __name__ == "__main__":
     selftest()
     STATE.mkdir(parents=True, exist_ok=True)
+    CACHE.mkdir(parents=True, exist_ok=True)
     today = datetime.now(timezone.utc).date()
     state_path = STATE / "state.json"
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
@@ -300,7 +340,7 @@ if __name__ == "__main__":
     kev = load_kev()
     nvd = refresh_nvd(state, today)
     sighted = refresh_honeypot(state, today)
-    owners = refresh_poc(today)
+    owners = refresh_poc(nvd)
     epss_cross, switches, epss_day, epss_model = refresh_epss(today)
     nuc = nuclei()
 
@@ -319,6 +359,7 @@ if __name__ == "__main__":
     fields = LEDGER + ["kev_date", "honeypot_date", "hit"]
     write_csv(OUT / "alerts.csv", fields, [[a[f] for f in fields] for a in alerts])
     status(alerts, today, epss_day, epss_model, nvd)
+    save_nvd(nvd, {a["cve"] for a in alerts})
     state["last_run"] = str(today)
     state_path.write_text(json.dumps(state, indent=1))
     print(f"{added} new alerts, {len(alerts)} total. See watch/status.md.")

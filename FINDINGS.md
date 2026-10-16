@@ -767,6 +767,14 @@ similar alert volume. Honeypot sighting dates are rule-gated (see "Honeypot
 sightings follow detection rules"), so a hit only means the CVE was tagged
 within 180 days.
 
+Follow-up row, added on 2026-10-16 after the first live run and before any
+outcome was known: rule alerts whose CVE has a CVSS 3.1 score of 7 or more
+(or none) and a CWE other than CWE-79, from "Where the rule works". It is
+scored the same way, using NVD's CVSS and CWE at scoring time, as the
+backtest did. Study baseline: 30.1 alerts a month at 20.3%
+(`vendor_rule.py`). It is a second test of a filter chosen from the
+backtest, not part of the pre-registered pass condition.
+
 Pre-run check on 2026-10-16, before any scoring. Replaying the watch code
 over signals from 2026-09-15 to 2026-10-14, limited to CVEs published from
 2026-07-08, gives 87 rule alerts and 2 EPSS alerts. The same queries on
