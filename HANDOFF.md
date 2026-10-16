@@ -46,7 +46,7 @@ attack that Shadowserver honeypots observed.
 | `watch/` | Live watch alert ledger and status, written by `early_watch.py` |
 | `data/watch/` | Live watch working state |
 | `drafts/` | Unsent post and emails |
-| Dashboard | https://claude.ai/artifact/Rf4ywkkbqigSd3L7kGJ3Ke (private until shared) |
+| Dashboard | https://claude.ai/artifact/MPJFym8rwVFX1FhmvBds9c (private until shared). `export_viz.py` writes its data to `viz/`; `viz/index.html` is the page |
 
 The `data` folder is about 14 GB. The C: drive had about 22 GB free when the
 downloads started.
@@ -257,8 +257,6 @@ confirmed that publicly.
    Republishing a derived dataset (KEV-CVE score histories, crossing dates)
    with attribution fits the grant. The draft SIG email asks epss-chairs to
    confirm before the dataset ships.
-1. The dashboard artifact link belongs to another account. The page source is
-   `viz/index.html`; publishing it again makes a new link.
 1. Since 2026-08, EPSS v5 rarely lifts fresh CVEs to 0.10, even after a
    nuclei template: 6% within two weeks in 2026-09, against 25% to 60% under
    the previous model (`epss_v5.py`). It could be the model or a lagging
