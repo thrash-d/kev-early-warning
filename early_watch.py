@@ -13,6 +13,7 @@ Added on 2026-10-16, after the first run and before any outcome (FINDINGS.md, "L
   poc_or_hn: first 2nd-owner PoC repo or Hacker News mention, the rule the write-up leads with.
   epss_0.05, epss_0.03, epss_0.02: lower EPSS thresholds, so one EPSS arm can match the rule's volume.
   The rule rows filtered to CVSS 3.1 of 7 or more (or none) and a CWE other than CWE-79.
+  EPSS arms also skip recalibration storms, days with more first crossings of a threshold than STORM allows.
 Every arm requires the CVE to be at most 90 days past NVD publication and not yet in KEV or sighted.
 
 Optional: list products or vendors in watch/products.txt, one per line. Matching alerts go to
@@ -25,6 +26,7 @@ import re
 import subprocess
 import urllib.error
 import urllib.request
+from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from itertools import pairwise
 from pathlib import Path
@@ -37,6 +39,9 @@ from signals import SRC, current_snapshot_rows, historical_snapshot_rows, nuclei
 START = date(2026, 10, 16)
 RUN_DAYS, MAX_AGE, FOLLOW_UP = 90, 90, 180
 EPSS_ARMS = {0.10: "epss", 0.05: "epss_0.05", 0.03: "epss_0.03", 0.02: "epss_0.02"}
+# A day with more first crossings of a threshold than this is a recalibration storm and raises no alerts at that
+# threshold. Fixed on 2026-10-16 before any outcome: ten times the median daily count, 2026-07-08 to 2026-10-15.
+STORM = {0.10: 30, 0.05: 50, 0.03: 90, 0.02: 130}
 WINDOW = START - timedelta(days=100)  # oldest publication date an alert can need
 ROOT = Path(__file__).parent
 OUT = ROOT / "watch"
@@ -90,9 +95,9 @@ def wilson(k, n, z=1.96):
     return mid - half, mid + half
 
 
-def matched_epss_arm(counts):
-    """The EPSS arm whose alert count is closest to the rule's; a tie goes to the higher threshold."""
-    return min(EPSS_ARMS, key=lambda t: (abs(counts.get(EPSS_ARMS[t], 0) - counts.get("rule", 0)), -t))
+def matched_epss_arm(counts, arm="rule"):
+    """The EPSS arm whose alert count is closest to the given arm's; a tie goes to the higher threshold."""
+    return min(EPSS_ARMS, key=lambda t: (abs(counts.get(EPSS_ARMS[t], 0) - counts.get(arm, 0)), -t))
 
 
 def fetch(url, dest):
@@ -218,7 +223,7 @@ def read_epss(path):
 
 
 def refresh_epss(today):
-    """Read EPSS days after the last recorded one; returns first crossings per threshold and model-switch days.
+    """Read EPSS days after the last recorded one; returns first crossings and days to skip, per threshold.
 
     watch/state/epss_cross.csv holds each CVE's first day at or above each threshold. "x" marks a CVE
     already at or above it on its first scored day, or on the window's first day, so it never alerts there.
@@ -252,7 +257,8 @@ def refresh_epss(today):
     switches = {d for prev, d in pairwise(days) if models[d] != models[prev]}
     firsts = {t: {cve: date.fromisoformat(x[c]) for cve, x in cross.items() if x.get(c, "x") != "x"}
               for t, c in zip(EPSS_ARMS, cols, strict=True)}
-    return firsts, switches, days[-1], models[days[-1]]
+    skip = {t: switches | {d for d, n in Counter(f.values()).items() if n > STORM[t]} for t, f in firsts.items()}
+    return firsts, skip, days[-1], models[days[-1]]
 
 
 def refresh_hn(state, today):
@@ -297,14 +303,14 @@ def earliest(*signals):
     return out
 
 
-def new_alerts(nvd, kev, sighted, owners, nuc, hn, epss_cross, switches):
+def new_alerts(nvd, kev, sighted, owners, nuc, hn, epss_cross, skip):
     pub = {c: date.fromisoformat(r["published"]) for c, r in nvd.items()}
     nu = {cve: (utc_day(ts[0]), "nuclei") for cve, ts in nuc.items()}
     o2 = {cve: (d, "poc_2nd_owner") for cve, repos in owners.items()
           if cve in pub and (d := second_owner(repos, pub[cve]))}
     arms = {"rule": earliest(nu, o2), "poc_or_hn": earliest(o2, {c: (d, "hn") for c, d in hn.items()})}
     for t, arm in EPSS_ARMS.items():
-        arms[arm] = {c: (d, f"epss_{t:.2f}") for c, d in epss_cross[t].items() if d not in switches}
+        arms[arm] = {c: (d, f"epss_{t:.2f}") for c, d in epss_cross[t].items() if d not in skip[t]}
     for arm, signals in arms.items():
         for cve, (day, trigger) in signals.items():
             if cve in pub and qualifies(day, pub[cve], kev.get(cve), sighted.get(cve)):
@@ -345,9 +351,10 @@ def status(alerts, today, epss_day, epss_model, nvd):
         per_month = f"{len(rows) / days * 30.44:.1f}" if days >= 14 else "n/a"
         e = f"{EXPECTED[arm][0]}, {EXPECTED[arm][1]:.1%}" if arm in EXPECTED else "n/a"
         lines.append(f"| {arm} | {len(rows)} | {per_month} | {kev_hits} | {hits} | {len(matured)} | {prec} | {e} |")
-    matched = EPSS_ARMS[matched_epss_arm({arm: len(rows) for arm, rows in arms.items()})]
-    lines += ["", (f"EPSS arm closest to the rule's volume so far: {matched}. The verdict compares the rule with "
-                   "whichever EPSS arm is closest at the end of the run."),
+    counts = {arm: len(rows) for arm, rows in arms.items()}
+    lines += ["", (f"EPSS arm closest in volume so far: {EPSS_ARMS[matched_epss_arm(counts)]} for rule, "
+                   f"{EPSS_ARMS[matched_epss_arm(counts, 'poc_or_hn')]} for poc_or_hn. The verdict compares each "
+                   "with whichever EPSS arm is closest to it at the end of the run."),
               "", ("Hits so far is a floor until each alert's 180 days pass. Per month shows after 14 days. "
                    "Precision brackets are 95% Wilson intervals. Rows other than rule and epss were added on "
                    "2026-10-16 before any outcome; see `FINDINGS.md`."),
@@ -391,6 +398,7 @@ def selftest():
     assert 0.10 < lo < 0.17 < hi < 0.26
     assert EPSS_ARMS[matched_epss_arm({"rule": 80, "epss": 5, "epss_0.05": 40, "epss_0.03": 120})] == "epss_0.05"
     assert EPSS_ARMS[matched_epss_arm({"rule": 80, "epss_0.05": 60, "epss_0.03": 100})] == "epss_0.05"
+    assert EPSS_ARMS[matched_epss_arm({"poc_or_hn": 3, "epss": 2, "epss_0.05": 9}, "poc_or_hn")] == "epss"
     assert earliest({"a": (d("2026-10-02"), "x")}, {"a": (d("2026-10-01"), "y")}) == {"a": (d("2026-10-01"), "y")}
 
 
@@ -408,13 +416,13 @@ if __name__ == "__main__":
     sighted = refresh_honeypot(state, today)
     owners = refresh_poc(nvd)
     hn = refresh_hn(state, today)
-    epss_cross, switches, epss_day, epss_model = refresh_epss(today)
+    epss_cross, skip, epss_day, epss_model = refresh_epss(today)
     nuc = nuclei()
 
     alerts = read_csv(OUT / "alerts.csv")
     known = {(a["cve"], a["arm"]) for a in alerts}
     added = 0
-    for cve, arm, trigger, day, published in new_alerts(nvd, kev, sighted, owners, nuc, hn, epss_cross, switches):
+    for cve, arm, trigger, day, published in new_alerts(nvd, kev, sighted, owners, nuc, hn, epss_cross, skip):
         if (cve, arm) not in known and day <= START + timedelta(days=RUN_DAYS - 1):
             alerts.append({"cve": cve, "arm": arm, "trigger": trigger, "signal_date": str(day),
                            "detected": str(today), "published": str(published)})

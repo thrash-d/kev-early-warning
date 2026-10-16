@@ -166,8 +166,11 @@ the table up top. On that scoring, the backtest puts the headline rule at
 Later that same day, before any alert had an outcome, I added the Hacker
 News version, the lower EPSS thresholds and a CVSS filter. The first plan
 only compared against EPSS at 0.10, which turned out to fire so rarely
-under the new model that the comparison couldn't have a winner. The
-amendment and the reason for it are in the repo with their timestamps.
+under the new model that the comparison couldn't have a winner. The same
+amendment drops EPSS alerts on days when the model lifts hundreds of CVEs
+at once, like 2026-08-23, so one recalibration can't pick the winning
+threshold. The amendment and the reason for it are in the repo with their
+timestamps.
 
 Results land in January, with final scoring in July once every alert has
 had 180 days to play out. I'll post them either way.
