@@ -52,19 +52,17 @@ first upward crossings of the threshold from 2022-01-01 to 2025-10-14. A
 warning counts as a hit when the CVE enters KEV within 365 days after it.
 CVEs already in KEV at crossing are excluded.
 
-Rerun needed: the POD column here and in the age table below came from
-`avg()` without `coalesce`, so KEV CVEs that never crossed the threshold were
-dropped from the denominator. POD is overstated. `phase2.py` is fixed; the
-numbers are not yet regenerated. Lead times, warning volume and FAR are not
-affected.
+Corrected 2026-10-15. An earlier version averaged the crossing check without
+`coalesce`, which dropped KEV CVEs that never crossed from the denominator and
+overstated POD by 1 to 8 points. Lead times, volume and FAR were unaffected.
 
 | Threshold | POD | Lead median [IQR] | Warnings/month | FAR | Warnings on model-switch days |
 |---|---|---|---|---|---|
-| 0.01 | 66.0% | 223 [64-503] | 1,518 | 99.8% | 23.4% |
-| 0.05 | 51.3% | 224 [64-521] | 1,212 | 99.7% | 50.7% |
-| 0.10 | 45.0% | 198 [61-527] | 860 | 99.6% | 48.4% |
-| 0.20 | 38.2% | 199 [60-527] | 502 | 99.5% | 47.3% |
-| 0.50 | 30.2% | 199 [52-544] | 249 | 99.1% | 58.6% |
+| 0.01 | 65.2% | 223 [64-503] | 1,518 | 99.8% | 23.4% |
+| 0.05 | 48.4% | 224 [64-521] | 1,212 | 99.7% | 50.7% |
+| 0.10 | 41.3% | 198 [61-527] | 860 | 99.6% | 48.4% |
+| 0.20 | 33.0% | 199 [60-527] | 502 | 99.5% | 47.3% |
+| 0.50 | 22.5% | 199 [52-544] | 249 | 99.1% | 58.6% |
 
 - FAR counts a warning as false when the CVE is not in KEV within 365 days.
   KEV is incomplete, so FAR is an upper bound on true false alarms.
@@ -78,17 +76,17 @@ Lead time at 0.10 by CVE age at listing:
 
 | Cohort | n | POD | Lead median [IQR] |
 |---|---|---|---|
-| Up to 90 days | 364 | 17.8% | 12 [4-30] days |
-| 90 days to 2 years | 227 | 42.9% | 149 [82-272] days |
-| Over 2 years | 361 | 71.9% | 356 [110-973] days |
+| Up to 90 days | 364 | 15.9% | 12 [4-30] days |
+| 90 days to 2 years | 227 | 38.3% | 149 [82-272] days |
+| Over 2 years | 361 | 68.7% | 356 [110-973] days |
 
 Most of the pooled POD comes from old CVEs. For CVEs up to 90 days old, EPSS
-warns before listing 17.8% of the time, with a median lead of 12 days.
+warns before listing 15.9% of the time, with a median lead of 12 days.
 
 ## Inflation from current scores
 
-Script: inline query, to move into a script. Share of KEV CVEs (2022-01-01 to
-2026-09-30, backfill excluded) at or above a threshold, using the score from
+Script: `inflation.py`. Share of KEV CVEs (2022-01-01 to 2026-09-30,
+backfill excluded) at or above a threshold, using the score from
 the day before listing against the score on 2026-10-14:
 
 | Window | n | Threshold | Day before listing | Current score | Ratio |
@@ -124,7 +122,7 @@ to 2026-10-14, n=643. Share by when the signal first appeared:
 | EPSS >= 0.10 | 2.2% | 3.6% | 2.6% | 0.6% | 0.5% | 74.3% | 16.2% | 12d |
 
 This table's denominator includes fresh CVEs with no EPSS score before
-listing, so EPSS POD here (9.0%) is lower than the 17.8% above.
+listing, so EPSS POD here (9.0%) is lower than the 15.9% above.
 
 Precision for signals first seen 2022-01-01 to 2025-10-14 (hit = KEV within
 365 days):
@@ -353,9 +351,12 @@ is not always fake.
 - One account, Live-Hack-CVE, created placeholder repos for 1,477 CVEs in
   2022. All were later deleted. EPSS rose 2x or more within 30 days for 4.7%
   of 2022 deleted-only CVEs, close to the no-PoC control rate of 1.8%.
-- Outside that wave, EPSS reacted to deleted-only PoCs about as often as to
-  surviving ones. Share rising 2x or more within 30 days: 25.0% against 27.0%
-  in 2023 (n=72 deleted-only), and 13.6% against 14.3% in 2025 (n=118).
+- Outside that wave the picture is mixed. Share rising 2x or more within 30
+  days, deleted-only against surviving: 24.7% and 27.2% in 2023 (n=73
+  deleted-only), 4.9% and 14.7% in 2024 (n=122), 13.6% and 14.8% in 2025
+  (n=118), 5.4% and 13.8% in 2026 (n=74). An earlier version reported only
+  2023 and 2025 and called the reaction about equal; in the other two years
+  EPSS reacted to deleted-only PoCs about a third as often.
 - Deleted-only CVEs reached KEV within a year 0.3% of the time, against 3.5%
   for CVEs with a surviving PoC.
 - The 2nd-owner rule resists bulk accounts. Excluding the 36 owners with 20

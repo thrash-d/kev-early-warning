@@ -76,37 +76,36 @@ $d=[datetime]'2021-04-14'; $o="$PWD\data\epss"; New-Item -ItemType Directory -Fo
 
 ## Rebuild order
 
-Each script reads `data/kev.duckdb` and creates or replaces its own tables.
+`fetch_data.sh` downloads every input in about an hour. Run every script
+from the repo root with the venv from `requirements.txt`. Each one reads
+`data/kev.duckdb` and creates or replaces its own tables.
 
-1. `ingest.py`: tables `epss`, `epss_files`, `kev`, `nvd`.
+1. Source builders, which need no database: `ssvc_build.py`,
+   `circl_build.py --fetch`, `ransomware_flips.py`, `stopransomware_build.py`,
+   `gharchive_build.py`.
+1. `ingest.py`: tables `epss`, `epss_files`, `kev`, `nvd`. About 8 minutes.
 1. `replicate.py`: table `kev_epss`, the EPSS history of KEV CVEs.
 1. `phase2.py`: table `cve_cross`, first day each CVE crossed each threshold.
 1. `signals.py`: table `signals`, first-seen dates per CVE for nuclei,
    Metasploit, PoC-in-GitHub, Exploit-DB, MSRC, Project Zero and Hacker News.
 1. `robustness.py`: tables `poc_repos`, `poc_repos_hist`, `poc_repos_seen`.
-   Takes about 8 minutes.
-1. `event_study.py`, `shootout.py`, `rigor.py`: analyses.
+   About 8 minutes.
+1. Analyses: `event_study.py`, `shootout.py`, `rigor.py`, `inflation.py`.
 1. `nvd_enrich.py`: table `nvd_enrich`.
 1. `fake_poc.py`, `calibration.py`, `lev.py` (creates table `lev`).
-1. `honeypot.py`: table `circl`.
+1. `honeypot.py`: tables `circl` and `ssvc`. Then `detection_lag.py`.
 1. `ransomware_model.py`, `export_viz.py`.
 
-Some steps ran as one-off queries and have no script yet. Before relying on
-them, turn each into a script:
-
-- Table `ssvc` loads `data/sources/ssvc_history.csv` with `read_csv`.
-- Tables `gh_repos` and `gh_daily` load the GH Archive CSVs; rename
-  `created_at_utc` to `created_at`.
-- Ransomware flag flips were diffed from `data/kev-data` history into
-  `data/ransomware_flips.json`.
-- Hacker News scoring, the signal-combination coverage table, the
-  vendor zero-day split and the bulk-owner filter test.
+Still one-off queries with no script: tables `gh_repos` and `gh_daily` (load
+the GH Archive CSVs and rename `created_at_utc` to `created_at`), Hacker News
+scoring, the signal-combination coverage table, the vendor zero-day split and
+the bulk-owner filter test.
 
 A recurring bug: `avg(condition)` in DuckDB skips rows where the condition is
 NULL, which happens on a LEFT JOIN with no match. Wrap every such condition in
 `coalesce(..., false)`. The same NULL skip happens when a threshold column
 such as `c010` is NULL because the CVE never crossed it. A fourth case in
-`phase2.py` reached `FINDINGS.md` and is now fixed in code, pending a rerun.
+`phase2.py` reached `FINDINGS.md`; it was fixed and rerun on 2026-10-15.
 
 ## Definitions
 
@@ -125,10 +124,8 @@ such as `c010` is NULL because the CVE never crossed it. A fourth case in
 
 Against KEV listing:
 
-- EPSS rarely warns before KEV for fresh CVEs: 17.8% at 0.10 among CVEs EPSS
-  had already scored, median lead 12 days. The 17.8% is overstated by the
-  `avg()` NULL bug below; rerun `phase2.py`. `robustness.py` gives 14.6% for
-  a similar population.
+- EPSS rarely warns before KEV for fresh CVEs: 15.9% at 0.10 among CVEs EPSS
+  had already scored, median lead 12 days.
 - The post-listing EPSS jump appears from the v2023.03.01 model onward in
   every age cohort and is absent under v2022. The EPSS v3 paper lists KEV
   membership as an input.
@@ -153,13 +150,22 @@ published since 2024-11-01:
 - KEV misses most observed exploitation: 689 of 982 honeypot-exploited CVEs
   are not in KEV. The largest gaps are consumer routers and CVEs without a
   CPE mapping (81 of 82 missing).
-- nuclei templates warn best: 66.8% before the first attack, median 76 days
-  early, 21.7% precision at 24 alerts per month.
-- EPSS at 0.10 came before the first attack 49.8% of the time, median 72.5
-  days. EPSS is late to KEV, not uniformly late to attacks.
-- nuclei plus any PoC catches 76% before the first attack at about 142 alerts
-  per month internet-wide. Higher coverage costs over 1,000 alerts per month.
-  6.8% of attacks had no prior signal from any source.
+- The first honeypot sighting is a late, rule-gated date, not the first
+  attack. Shadowserver tags a CVE only after it writes a detection rule and
+  does not tag past events. For 64% of the KEV-listed study CVEs, CISA had
+  confirmed exploitation a median 29 days before the first sighting. Old CVEs
+  appear in same-day batches, which are rule releases. See
+  `detection_lag.py`. Lead times below are upper bounds.
+- nuclei templates came before the first sighting 66.8% of the time, median
+  76 days, at 21.7% precision and 24 alerts per month.
+- EPSS at 0.10 came before the first sighting 49.8% of the time, median 72.5
+  days.
+- nuclei plus any PoC comes before 76% of first sightings at about 142 alerts
+  per month internet-wide. 6.8% of sightings had no prior signal.
+- The precision tables use "sighted at all within 180 days", which the
+  timing lag affects less. Shadowserver writes rules for bugs it knows how to
+  detect, so CVEs with public exploit code are more likely to be labeled
+  attacked at all. That favors PoC and nuclei signals over EPSS.
 
 Other findings:
 
@@ -176,10 +182,14 @@ Other findings:
   listing raises the chance of a later ransomware tag 1.7x. A listing-day
   model reaches AUC 0.62; consumer and mobile vendors are almost never tagged.
 - One account, Live-Hack-CVE, created placeholder repos for 1,477 CVEs in
-  2022. Outside that wave, EPSS reacts to later-deleted PoCs about as often
-  as to real ones.
-- Since 2023, the median time from CVE publication to first PoC fell from
-  30.5 days to 10 days. CVE volume tripled from 2021, mostly from new CNAs.
+  2022. Outside that wave, EPSS reacts to later-deleted PoCs as often as
+  to surviving ones in 2023 and 2025, but about a third as often in 2024 and
+  2026.
+- Median days from CVE publication to first PoC, by year (`viz/poc_speed.csv`):
+  15, 88, 30.5, 17, 11 and 10 from 2021 to 2026. Starting the trend at 2023
+  overstates it. Recent years are right-censored, since late-2026 CVEs have
+  only had time for fast PoCs, which pulls the median down. CVE volume roughly
+  tripled from 2021; no script checks which CNAs drove it.
 
 Results that did not hold or could not be tested:
 
@@ -228,28 +238,22 @@ unverified.
 
 Fix these before writing anything up.
 
-1. The honeypot "first attack" date may be a detection date. `honeypot.py`
-   uses the CIRCL `creation_timestamp` of the first Shadowserver sighting.
-   Shadowserver can only tag a CVE once it has a detection for it, and
-   detections are often written from public exploit code. If so, "nuclei
-   before first attack" is partly circular. Hints: median publication to
-   first attack is 102 days, and Bluesky mentions come first 93.7% of the
-   time, which looks like CVE-feed bots posting at publication. Check how
-   Shadowserver dates and tags honeypot events, and report lead time against
-   publication alongside lead time against the first sighting.
-1. The rebuild breaks at `honeypot.py` and `export_viz.py`. Both read table
-   `ssvc`, which no script creates.
+1. Reframe the honeypot study before any write-up. Confirmed: first
+   sightings are rule-gated and late (see "What the research found"). Do not
+   lead with "nuclei warns 76 days before attacks". Either drop the timing
+   claims and keep the yes/no precision tables, or find an attack-time source
+   that is not rule-gated.
 1. Several `FINDINGS.md` numbers come from inline queries with no script:
-   current-score inflation, the HN deployable rule, the PoC-or-HN combination,
-   the zero-day split and the bulk-owner filter.
+   the HN deployable rule, the PoC-or-HN combination, the zero-day split and
+   the bulk-owner filter.
 1. `PLAN.md` methods never ran: Kaplan-Meier survival for lead time, the
    velocity signal (question 7), time to KEV by year (question 8), and KEV
    date rewrites and removals (question 6).
-1. Novelty is unconfirmed in two places: TIBlender (arXiv 2606.04580) was not
-   read in full before claiming Hacker News as new, and the GPM paper's EPSS v5
-   link is unverified.
+1. The GPM paper's EPSS v5 link is unverified. TIBlender (arXiv 2606.04580)
+   was checked: it watches X, Reddit, Telegram and Discord, not Hacker News,
+   and reports no measured lead times.
 1. EPSS terms of use are unchecked, which blocks the open-dataset deliverable.
-1. No `requirements.txt` and no README.
+1. No README.
 1. The dashboard artifact link belongs to another account. The page source is
    `viz/index.html`.
 
@@ -262,8 +266,8 @@ Fix these before writing anything up.
    before the first run, then run it for 90 days.
 1. Add an optional product list so alerts filter to software in use.
 1. Turn the one-off queries listed under "Rebuild order" into scripts.
-1. Write the post after the 90-day run. Lead with the honeypot race and the
-   KEV gap. Send a draft to the FIRST EPSS SIG and to the GPM authors at
+1. Write the post after the 90-day run. Lead with the KEV gap and the
+   alert-budget comparison, not honeypot lead times. Send a draft to the FIRST EPSS SIG and to the GPM authors at
    Leiden before publishing.
 1. Optional extras: Bluesky timing beyond CIRCL, ransomware.live victim
    timing (check its terms first), and static PNG charts for social posts.
