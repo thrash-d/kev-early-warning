@@ -22,5 +22,7 @@ Then run the scripts from the repo root in the order listed in `HANDOFF.md`.
 ## Limits
 
 Honeypot sightings are gated by Shadowserver's detection rules, so the first
-sighting can trail the first real attack by weeks. KEV is incomplete, so
-precision measured against it is a floor. `HANDOFF.md` lists the rest.
+sighting can trail the first real attack by weeks. KEV misses many exploited
+CVEs, so some alerts counted as misses were real, and the true precision is
+likely higher than reported. The other limits are under "Limits to state in
+any write-up" in `HANDOFF.md`.

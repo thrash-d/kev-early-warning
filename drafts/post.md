@@ -137,10 +137,10 @@ There's a twist I didn't plan for. The EPSS arm barely fires. EPSS v5 went
 live in June 2026, and since August it has mostly stopped lifting new CVEs
 past 0.10, even after a nuclei template lands. Under the old model, 25% to
 60% of fresh CVEs with a new template crossed 0.10 within two weeks. In
-September it was 6%. I don't know yet whether that's the model or a feed
-running behind, and I asked the EPSS SIG.
+September it was 6%. I don't know whether that's the model or a feed
+running behind.
 
-TODO: their answer, and whether v5's quieter scores turned out to be right.
+TODO: whether v5's quieter scores turned out to be right.
 
 ## What to actually do
 
@@ -174,4 +174,3 @@ Notes for the final pass:
   vulnerability-lookup, Hacker News via Algolia. Cite the GPM paper
   (Akhoundali, Rietveld, Gadyatskaya, arXiv 2609.31004) as the closest prior
   work on GitHub signals.
-- Send the SIG and GPM drafts first, and fold in what they say.
