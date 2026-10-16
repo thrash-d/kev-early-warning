@@ -196,7 +196,7 @@ owner 9.9% to 12.6%, EPSS >= 0.10 0.15% to 0.81%.
 
 ## Lead time, deployable rule, and blind spots
 
-Script: `rigor.py`, plus an inline split query. "2nd owner" is the second
+Script: `rigor.py`. "2nd owner" is the second
 distinct GitHub owner with a non-fork PoC repo created on or after NVD
 publication, using every repo seen in the weekly history.
 
@@ -297,15 +297,16 @@ KEV CVEs before listing, at 2.4x the precision.
 
 ## Ransomware use
 
-Source: `knownRansomwareCampaignUse` in the KEV catalog, and its edit history in
+Scripts: `ransomware_flips.py`, `ransomware_lag.py`. Source: `knownRansomwareCampaignUse` in the KEV catalog, and its edit history in
 `cisagov/kev-data`. That history starts 2025-01-27: 326 snapshots, one with
 unparseable JSON. Flips are saved to `data/ransomware_flips.json`.
 
 - 114 entries flipped from Unknown to Known between 2025-01-27 and
   2026-10-15. Lag from KEV listing to the flip: median 352 days, IQR 29 to
   1,040 days, maximum 1,771 days.
-- Of 494 entries added after 2025-01-27, 52 are Known today. 50 of those 52
-  flipped after listing, so the flag rarely exists when a CVE enters KEV.
+- Of 494 entries added after 2025-01-27, 52 are Known today. 49 of those 52
+  flipped after listing, so the flag rarely exists when a CVE enters KEV. A
+  50th flip, CVE-2025-6264, was removed from KEV eight days after listing.
 
 Ransomware share for KEV listings 2022-01-01 to 2024-12-31, backfill
 excluded. Recent listings are left out because the flag lags.
@@ -344,12 +345,14 @@ cannot link the CVE to installed software.
 
 ## Score changes after later-deleted exploit repos
 
-Script: `fake_poc.py`, plus inline queries. A CVE is "deleted-only" when every
+Scripts: `fake_poc.py`; the bulk-owner test is in `rigor.py`. A CVE is "deleted-only" when every
 PoC repo seen in the weekly history is gone from the current snapshot. Deleted
 is not always fake.
 
-- One account, Live-Hack-CVE, created placeholder repos for 1,477 CVEs in
-  2022. All were later deleted. EPSS rose 2x or more within 30 days for 4.7%
+- One account, Live-Hack-CVE, created placeholder repos for 4,385 CVEs from
+  2022-12-22 to 2022-12-25. All were later deleted. In this analysis set
+  (published from 2022, repo on or after publication) that is 1,508 CVEs,
+  1,477 of them with no surviving PoC from anyone. EPSS rose 2x or more within 30 days for 4.7%
   of 2022 deleted-only CVEs, close to the no-PoC control rate of 1.8%.
 - Outside that wave the picture is mixed. Share rising 2x or more within 30
   days, deleted-only against surviving: 24.7% and 27.2% in 2023 (n=73
@@ -359,8 +362,9 @@ is not always fake.
   EPSS reacted to deleted-only PoCs about a third as often.
 - Deleted-only CVEs reached KEV within a year 0.3% of the time, against 3.5%
   for CVEs with a surviving PoC.
-- The 2nd-owner rule resists bulk accounts. Excluding the 36 owners with 20
-  or more CVE repos in the trailing 30 days, a test that needs no hindsight,
+- The 2nd-owner rule resists bulk accounts. Dropping a repo when its owner
+  made clean repos for 20 or more CVEs in the trailing 30 days (36 owners), a
+  test that needs no hindsight,
   gives fresh POD 16.5% and precision 18.73%, against 17.9% and 17.93% with
   all owners.
 
@@ -446,15 +450,15 @@ single fact is the vendor: crews do not use consumer and mobile bugs.
 
 ## Hour-level GitHub events
 
-Source: GH Archive through the public ClickHouse playground, built by
-`gharchive_build.py` into `data/sources/gharchive/`. The playground holds
+Script: `gh_engagement.py`. Source: GH Archive through the public ClickHouse
+playground, built by `gharchive_build.py` into `data/sources/gharchive/`. The playground holds
 clean repository-creation events from 2023-01-13 to 2024-06-03 only, then a
 gap to about 2025-09, then a format change in 2025-11. Analysis uses the clean
 window. Check: the first CVE-2024-3400 repo appears at 2024-04-12 16:30:36 UTC.
 
 - PoC-in-GitHub creation dates match GitHub's own events: for 1,590 CVEs in
   both, 96.3% have the PoC-in-GitHub date on or before the GitHub date and
-  97.1% are within one day. 197 of 1,787 CVEs with CVE-named repos never
+  97.1% are no more than one day later. 197 of 1,787 CVEs with CVE-named repos never
   appear in PoC-in-GitHub.
 - Hour-level ordering against KEV cannot be tested. Only 23 fresh KEV entries
   in the window have a repo within 3 days of listing, and KEV publishes no
@@ -466,11 +470,14 @@ each day.
 
 | Rule | Fresh POD | Alerts/month | Precision, KEV within 365 days |
 |---|---|---|---|
-| PoC, 2nd distinct owner | 12.4% | 10.3 | 20.59% |
-| Stars plus forks >= 5 | 13.1% | 20.1 | 12.05% |
-| Stars plus forks >= 20 | 9.2% | 9.7 | 19.38% |
-| Stars plus forks >= 50 | 4.6% | 6.0 | 19.19% |
+| PoC, 2nd distinct owner | 12.4% | 10.2 | 20.59% |
+| Stars plus forks >= 5 | 13.1% | 19.9 | 12.05% |
+| Stars plus forks >= 20 | 9.2% | 9.7 | 19.25% |
+| Stars plus forks >= 50 | 4.6% | 5.9 | 19.19% |
 | Stars plus forks >= 100 | 3.3% | 3.3 | 27.27% |
+
+The original one-off query gave alert volumes 0.1 to 0.2 higher and 19.38%
+for the >= 20 row; `gh_engagement.py` counts signals from 2023-01-13.
 
 At a matched volume of about 10 alerts per month, independent authorship
 matches or beats engagement.
