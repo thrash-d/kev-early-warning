@@ -269,7 +269,7 @@ Apple, Microsoft, and Google products, which vendors disclose as exploited.
 
 ## Public discussion as a signal
 
-Script: `hn_fetch.py` downloads every Hacker News story and comment matching
+Scripts: `hn_eval.py` for the tables below. `hn_fetch.py` downloads every Hacker News story and comment matching
 "CVE" from the public Algolia API, 2021-04-14 to 2026-10-14. 2,009 days, 3,926
 CVE mentions, 2,202 distinct CVEs. Eight days hit the 1,000-result cap.
 `signals.py` loads the first mention per CVE as source `hn`.
@@ -518,12 +518,12 @@ old. Hit = KEV listing or honeypot attack within 180 days.
 | Bluesky mention | 1,925.1 | 0.52% | 0.70% |
 | SSVC "poc" | 1,024.0 | 0.17% | 0.37% |
 
-- Against real attacks, EPSS warns far more often (49.8%) than against KEV.
-  Mass exploitation is what EPSS models. Earlier "EPSS is late" results apply
-  to KEV listing, not to attacks.
-- A nuclei template is the strongest single public signal before attacks:
-  66.8% before the first attack, median 76 days, 21.67% precision at 24
-  alerts per month.
+- Read the timing columns as "before the first tagged sighting", not before
+  the first attack. See the next section.
+- EPSS at 0.10 comes before the first sighting far more often (49.8%) than it
+  comes before KEV listing.
+- A nuclei template comes first most often: 66.8% before the first sighting,
+  median 76 days, 21.67% precision at 24 alerts per month.
 - Bluesky and Telegram mention almost every CVE early. High recall, no
   precision.
 
@@ -532,8 +532,60 @@ Honeypot-exploited CVEs missing from KEV, by first CPE vendor: no CPE 81 of
 9 of 19, Wavlink 7 of 7, Atlassian 6 of 16, Oracle 6 of 14, Netgear 5 of 8.
 Consumer routers and CVEs without a CPE are the largest gaps.
 
+## Honeypot sightings follow detection rules
+
+Script: `detection_lag.py`. Shadowserver's dashboard says incoming attacks are
+tagged with a CVE when detection rules are added, and that tags do not apply
+retroactively. A first sighting is therefore the later of the first attack and
+the rule date. Same 205 CVEs as above.
+
+- KEV-listed study CVEs (n=69): CISA confirmed exploitation before the first
+  sighting for 63.8%, a median 29 days earlier, IQR 5 to 74 days.
+- Median days from publication: public exploit 3.5, KEV 13, first sighting
+  102.
+- Same-day batches: 39.1% of the 885 CVEs first sighted after 2024-10-31 came
+  on days with 5 or more new CVEs. Of 345 such batch CVEs, 246 were published
+  before 2024, which points to rule releases, not attack waves. 23.4% of the
+  205 study CVEs were first sighted on a batch day.
+- Public exploit code (PoC, nuclei, Metasploit or Exploit-DB) came before the
+  first sighting for 77.6%; 16.1% never had one.
+- Sightings do not cluster right after the exploit: 9.1% within 7 days, 49.7%
+  after 90 days. Median nuclei-to-sighting gap 74 days, 13.2% within 14 days.
+  So rules are not simply written and matched on the day a PoC appears.
+
+The lead times in the race table are upper bounds. Whether a CVE was sighted
+at all is a cleaner outcome than when, but it is still biased toward CVEs
+Shadowserver knows how to detect, which favors exploit-code signals.
+Research scanners running a fresh nuclei template could also produce matching
+traffic; this data cannot separate them from attackers.
+
 ## Combined rules
 
 Combined rules did not help. Requiring EPSS >= 0.01 on the PoC day cut fresh
 POD to 3.4% and precision to 2.93%. Taking the earlier of PoC or EPSS >= 0.10
 gave 26.9% POD at 893 signals per month and 0.54% precision.
+
+## KEV stability and time to KEV
+
+Script: `kev_stability.py`. History covers 326 snapshots from 2025-01-27.
+
+- KEV barely changes after the fact: 4 `dateAdded` rewrites, 4 removals and
+  1 re-add. Every rewrite moved the date earlier, by 1 day in three cases and
+  14 days for CVE-2010-0249. Earlier history is not available, so this says
+  nothing about 2021 to 2024.
+
+Days from NVD publication to KEV listing, by publication year, backfill
+excluded:
+
+| Published | n | Median days | Within 7 days | Within 30 days |
+|---|---|---|---|---|
+| 2021 | 100 | 380.5 | 6.0% | 6.0% |
+| 2022 | 123 | 36 | 41.5% | 49.6% |
+| 2023 | 166 | 6 | 52.4% | 64.5% |
+| 2024 | 160 | 11 | 48.8% | 59.4% |
+| 2025 | 197 | 8 | 49.2% | 64.0% |
+| 2026 | 185 | 4 | 60.0% | 80.0% |
+
+The 2026 row is right-censored: CVEs published this year can only show fast
+listings so far. Since 2023, about half of KEV entries are listed within a
+week of publication, which leaves little room for any early-warning signal.

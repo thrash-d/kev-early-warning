@@ -28,16 +28,16 @@
     <p class="ww-lede" id="lede">Shadowserver honeypots caught attackers exploiting
       <b class="dash-skeleton" data-source="headline" data-field="value" data-where="metric=honeypot_exploited_cves"></b> CVEs.
       <b class="dash-skeleton" data-source="headline" data-field="value" data-where="metric=share_not_in_kev"></b> of them are not in CISA's Known Exploited Vulnerabilities catalog.
-      For newly published CVEs, a free nuclei scanner template appeared before the first attack
+      For newly published CVEs, a free nuclei scanner template appeared before the first tagged honeypot sighting
       <b class="dash-skeleton" data-source="headline" data-field="value" data-where="metric=nuclei_before_attack"></b> of the time, a median of
       <b class="dash-skeleton" data-source="headline" data-field="value" data-where="metric=nuclei_median_lead_days"></b> days early.
       CISA's catalog came first
-      <b class="dash-skeleton" data-source="headline" data-field="value" data-where="metric=kev_before_attack"></b> of the time.</p>
+      <b class="dash-skeleton" data-source="headline" data-field="value" data-where="metric=kev_before_attack"></b> of the time. Shadowserver tags a CVE only after it writes a detection rule, so the first sighting can trail the first real attack by weeks; treat these lead times as upper bounds.</p>
   </header>
 
   <section class="ww-card" id="race">
     <h2>Which public signal shows up before attackers do</h2>
-    <p class="ww-note">CVEs published since November 2024 that honeypots later saw exploited. Each bar splits them by when the signal first appeared, relative to the first observed attack.</p>
+    <p class="ww-note">CVEs published since November 2024 that honeypots later saw exploited. Each bar splits them by when the signal first appeared, relative to the first tagged sighting.</p>
     <div class="ww-legend" data-source="race" id="race-legend"></div>
     <div class="ww-chart" id="race-chart" data-source="race"></div>
   </section>
@@ -45,7 +45,7 @@
   <div class="ww-grid">
     <section class="ww-card" id="knee">
       <h2>What it costs to miss fewer attacks</h2>
-      <p class="ww-note">Share of attacked CVEs caught before the first attack, against alerts per month on CVEs up to 90 days old, internet-wide. Past about three in four, every extra point costs hundreds of alerts.</p>
+      <p class="ww-note">Share of attacked CVEs caught before the first tagged sighting, against alerts per month on CVEs up to 90 days old, internet-wide. Past about three in four, every extra point costs hundreds of alerts.</p>
       <div class="ww-legend" data-source="knee" id="knee-legend"></div>
       <div class="ww-chart" id="knee-chart" data-source="knee"></div>
     </section>
@@ -149,7 +149,7 @@
   function drawRace() {
     const el = document.getElementById('race-chart');
     const leg = document.getElementById('race-legend');
-    const keys = [['before', 'Before first attack', C()[0]], ['same', 'Same day', C()[3]], ['after', 'After', C()[1]], ['never', 'Never', MUTED]];
+    const keys = [['before', 'Before first sighting', C()[0]], ['same', 'Same day', C()[3]], ['after', 'After', C()[1]], ['never', 'Never', MUTED]];
     if (!ready(el, 'race')) { leg.replaceChildren(); return; }
     legend(leg, keys.map(k => [k[1], k[2]]));
     const card = el.closest('.ww-card'); const tip = tipFor(card);
@@ -176,7 +176,7 @@
       row.append('text').attr('x', bw > 40 ? x(d.before) - 6 : x(d.before) + 4).attr('y', y(d.s) + y.bandwidth() / 2).attr('dy', '0.35em')
         .attr('text-anchor', bw > 40 ? 'end' : 'start').style('fill', bw > 40 ? 'var(--color-bg)' : 'var(--color-fg)').text(pct(d.before));
       row.append('rect').attr('x', 0).attr('y', y(d.s) - 4).attr('width', W).attr('height', y.bandwidth() + 8).style('fill', 'transparent')
-        .on('mousemove', ev => showTip(tip, card, ev, [d.s, `Before first attack: ${pct(d.before)}` + (d.before ? `, median ${days(d.lead)} days early` : ''),
+        .on('mousemove', ev => showTip(tip, card, ev, [d.s, `Before first sighting: ${pct(d.before)}` + (d.before ? `, median ${days(d.lead)} days early` : ''),
           `Same day: ${pct(d.same)}`, `After: ${pct(d.after)}`, `Never: ${pct(d.never)}`]))
         .on('mouseleave', () => { tip.hidden = true; });
     });
@@ -213,7 +213,7 @@
       svg.append('text').attr('class', d.combo ? 'ww-lbl' : '').attr('x', right ? cx + 9 : cx - 9).attr('y', cy).attr('dy', '0.35em')
         .attr('text-anchor', right ? 'start' : 'end').text(label);
       svg.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 14).style('fill', 'transparent')
-        .on('mousemove', ev => showTip(tip, card, ev, [d.rule, `Caught before first attack: ${pct(d.c)}`, `Alerts per month: ${d3.format(',.1f')(d.a)}`]))
+        .on('mousemove', ev => showTip(tip, card, ev, [d.rule, `Caught before first sighting: ${pct(d.c)}`, `Alerts per month: ${d3.format(',.1f')(d.a)}`]))
         .on('mouseleave', () => { tip.hidden = true; });
     });
   }
