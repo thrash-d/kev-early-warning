@@ -7,6 +7,7 @@ import json
 import re
 import subprocess
 from collections import defaultdict
+from datetime import date
 from pathlib import Path
 
 import duckdb
@@ -77,6 +78,51 @@ def poc_in_github():
             first = min(repos, key=lambda r: r["created_at"])
             keep_earliest(store, f.stem, first["created_at"], first["full_name"])
     return store
+
+
+def current_snapshot_rows(poc_dir=SRC / "poc-in-github", years="*"):
+    """(cve, full_name, owner, created, fork) for every repo in a PoC-in-GitHub checkout."""
+    for f in poc_dir.glob(f"{years}/CVE-*.json"):
+        for r in json.loads(f.read_text(encoding="utf-8")):
+            yield (f.stem.upper(), r["full_name"], r["owner"]["login"], r["created_at"][:10], r["fork"])
+
+
+def historical_snapshot_rows(repo=SRC / "poc-history", since="2021-01-01"):
+    """Every repo listed in any weekly snapshot, including repos later deleted from GitHub."""
+    git = lambda *a: subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True,
+                                    encoding="utf-8", check=True).stdout
+    commits = git("log", "--first-parent", "--reverse", f"--since={since}", "--format=%H %cs").split("\n")
+    weekly, seen_week = [], set()
+    for line in filter(None, commits):
+        sha, day = line.split()
+        week = date.fromisoformat(day).isocalendar()[:2]
+        if week not in seen_week:
+            seen_week.add(week)
+            weekly.append(sha)
+    seen = set()
+    prev = None
+    for sha in weekly:
+        changed = git("ls-tree", "-r", "--name-only", sha) if prev is None else \
+            git("diff", "--name-only", "--diff-filter=AM", prev, sha)
+        paths = [p for p in changed.split("\n") if p.endswith(".json") and "/CVE-" in p]
+        prev = sha
+        if not paths:
+            continue
+        batch = subprocess.run(["git", "-C", str(repo), "cat-file", "--batch"],
+                               input="\n".join(f"{sha}:{p}" for p in paths).encode(),
+                               capture_output=True, check=True).stdout
+        pos = 0
+        for p in paths:
+            header_end = batch.index(b"\n", pos)
+            size = int(batch[pos:header_end].split()[2])
+            body = batch[header_end + 1:header_end + 1 + size].decode("utf-8")
+            pos = header_end + 1 + size + 1
+            cve = Path(p).stem.upper()
+            for r in json.loads(body or "[]"):
+                key = (cve, r["full_name"])
+                if key not in seen:
+                    seen.add(key)
+                    yield (cve, r["full_name"], r["owner"]["login"], r["created_at"][:10], r.get("fork", False))
 
 
 def exploitdb():

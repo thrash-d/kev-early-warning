@@ -119,7 +119,7 @@ def refresh_nvd(state, today):
 def refresh_honeypot(state, today):
     """First Shadowserver honeypot sighting per CVE, seeded from circl_sightings.csv, topped up from the API."""
     path = STATE / "honeypot.csv"
-    if path.exists():
+    if "circl_from" in state:
         first = {r["cve"]: r["first_day"] for r in read_csv(path)}
     else:
         rows = [r for r in read_csv(SRC / "circl_sightings.csv")
@@ -180,7 +180,7 @@ def refresh_epss(today):
         try:
             fetch(EPSS_URL.format(day), dest)
         except urllib.error.HTTPError as e:
-            if e.code != 404:
+            if e.code not in (403, 404):  # S3 answers 403 for a file not posted yet
                 raise
             break
         files[day] = dest

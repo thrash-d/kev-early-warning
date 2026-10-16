@@ -1,0 +1,2 @@
+cve,arm,trigger,signal_date,detected,published,kev_date,honeypot_date,hit
+CVE-2026-76268,rule,nuclei,2026-10-16,2026-10-16,2026-10-07,,,pending

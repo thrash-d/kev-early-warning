@@ -74,8 +74,9 @@ def first(items, default=None):
     return items[0] if items else default
 
 
-def nvd_rows():
-    for f in sorted((DATA / "nvd").glob("nvdcve-2.0-*.json.gz")):
+def nvd_rows(files=None, description=False):
+    """One tuple per CVE in the NVD 2.0 feeds; description=True appends the English description."""
+    for f in files or sorted((DATA / "nvd").glob("nvdcve-2.0-*.json.gz")):
         with gzip.open(f, "rt", encoding="utf-8") as fh:
             doc = json.load(fh)
         for item in doc["vulnerabilities"]:
@@ -88,9 +89,12 @@ def nvd_rows():
             cpe = next((mt["criteria"] for cfg in c.get("configurations", []) for n in cfg["nodes"]
                         for mt in n["cpeMatch"] if mt.get("vulnerable")), None)
             parts = cpe.split(":") if cpe else []
-            yield (c["id"], c["published"][:10], c.get("vulnStatus"),
+            row = (c["id"], c["published"][:10], c.get("vulnStatus"),
                    v31.get("baseScore"), v31.get("attackVector"), v40.get("baseScore"), cwe,
                    parts[3] if len(parts) > 4 else None, parts[4] if len(parts) > 4 else None)
+            if description:
+                row += (next((d["value"] for d in c.get("descriptions", []) if d["lang"] == "en"), ""),)
+            yield row
 
 
 def load_nvd(con):
