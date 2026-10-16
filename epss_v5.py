@@ -44,3 +44,41 @@ for row in q(f"""
       AND NOT (DATE '{SWITCH}' BETWEEN s.fs - 1 AND s.fs + 14)
     GROUP BY 1 ORDER BY 1"""):
     print("  ", row)
+
+# A stalled input feed would freeze scores, and CVEs with a new template would stop moving.
+print("\n== Day-over-day movement, Wednesdays: fresh CVEs scored, share changed, older CVEs changed,"
+      " fresh share up, median score at age 7-30 days")
+for row in q(f"""
+    SELECT t.day, count(*) FILTER (age <= 90),
+           round(avg((t.epss <> y.epss)::INT) FILTER (age <= 90), 4),
+           round(avg((t.epss <> y.epss)::INT) FILTER (age > 90), 4),
+           round(avg((t.epss > y.epss)::INT) FILTER (age <= 90), 4),
+           median(t.epss) FILTER (age BETWEEN 7 AND 30)
+    FROM (SELECT e.*, e.day - n.published AS age FROM epss e JOIN nvd n USING (cve)
+          WHERE e.day BETWEEN DATE '2026-03-01' AND DATE '2026-10-14' AND dayofweek(e.day) = 3
+            AND e.day <> DATE '{SWITCH}') t
+    JOIN epss y ON y.cve = t.cve AND y.day = t.day - 1
+    GROUP BY 1 ORDER BY 1"""):
+    print("  ", row)
+
+print("\n== Fresh CVEs with a first nuclei template, by template month:"
+      " n, share whose score changed, share up 50%+, by day +14")
+for row in q(f"""
+    SELECT strftime(s.fs, '%Y-%m'), count(*), round(avg((a.epss <> b.epss)::INT), 3),
+           round(avg((a.epss > b.epss * 1.5)::INT), 3)
+    FROM tmpl s JOIN nvd n USING (cve)
+    JOIN epss b ON b.cve = s.cve AND b.day = s.fs - 1
+    JOIN epss a ON a.cve = s.cve AND a.day = s.fs + 14
+    WHERE s.fs BETWEEN DATE '2026-01-01' AND DATE '2026-09-30' AND s.fs - n.published BETWEEN 0 AND 90
+      AND NOT (DATE '{SWITCH}' BETWEEN s.fs - 1 AND s.fs + 14)
+    GROUP BY 1 ORDER BY 1"""):
+    print("  ", row)
+
+print("\n== CVEs published after the switch: first crossing within 90 days, by crossing month")
+for t in (0.10, 0.05, 0.03, 0.02):
+    print(f"   {t}", q(f"""
+        SELECT strftime(d, '%Y-%m'), count(*) FROM (
+            SELECT e.cve, min(e.day) AS d FROM epss e JOIN nvd n USING (cve)
+            WHERE n.published > DATE '{SWITCH}' AND e.day - n.published BETWEEN 0 AND 90 AND e.epss >= {t}
+            GROUP BY 1)
+        GROUP BY 1 ORDER BY 1"""))

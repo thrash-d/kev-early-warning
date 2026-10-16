@@ -649,9 +649,57 @@ Empirical Security announced on 2026-05-13.
   median score two weeks after a template fell from 0.04 to 0.16 to about
   0.02.
 
-The decline starts two months after the switch, not on the switch day, so a
-lagging input feed is as likely a cause as the model itself. This data can't
-tell which. Whether the lower scores are right is what the live watch tests.
+Feed or model? The exploit-code feed is not stalled:
+
+- Scores still move. Under v5 about 1% of fresh CVEs change score from one
+  day to the next, against 3% to 6% under v2025.03.14. Older CVEs change at
+  about 1% under both, so v5 makes fresh scores stickier from the switch
+  day on.
+- Every fresh CVE that got a nuclei template still moved by day +14, and
+  94% to 100% rose by half or more in each month from 2026-07 to 2026-09.
+  The input arrives. What shrank is the size of the jump: v5 starts fresh
+  CVEs about ten times higher and lifts them about four times, where the
+  old model lifted them about a hundred times.
+- For CVEs published after the switch, first crossings of 0.10 within 90
+  days fell from 32 in 2026-07 to 24 in 2026-08 and 17 in 2026-09, while new
+  CVEs grew from 9,919 to 15,074 a month. At 0.05 it was 41, 47 and 27,
+  roughly the old model's volume at 0.10.
+
+So the jump after exploit code is smaller under v5, and it kept shrinking
+from July to September with no change to the model version string. A fixed
+model gives a smaller response to the same input only if other inputs
+changed, and this data doesn't show which. A fixed 0.10 threshold carried
+over from the old model fires less under v5. The live watch keeps 0.10
+because it was pre-registered. Whether the lower scores are right is what
+it tests.
+
+## Where the rule works
+
+Script: `vendor_rule.py`. The live-watch rule (first nuclei template or
+first 2nd-owner PoC) over the `honeypot.py` window: signals from 2024-11-01
+to 2026-04-14, CVE at most 90 days old, outcome KEV or honeypot sighting
+within 180 days. 687 alerts, 39.5 a month, 17.2% precision.
+
+| Split | Alerts | Precision |
+|---|---|---|
+| First signal a nuclei template | 348 | 21.6% |
+| First signal a 2nd-owner PoC | 339 | 12.7% |
+| CPE in NVD | 465 | 21.5% |
+| No CPE in NVD | 222 | 8.1% |
+| CVSS 3.1 9 to 10 | 268 | 25.0% |
+| CVSS 3.1 7 to 8.9 | 231 | 14.3% |
+| CVSS 3.1 under 7 | 144 | 6.9% |
+| XSS, CWE-79 | 49 | 4.1% |
+| Missing authentication, CWE-306 | 20 | 40.0% |
+
+- CVSS 9 to 10 held in both halves of the window: 26.9% before 2025-08-01
+  and 23.5% after.
+- Dropping alerts with CVSS under 7 or CWE-79 keeps 523 of 687 alerts and
+  106 of 118 hits: about 30 a month at 20.3%. That filter was picked after
+  seeing these numbers, so treat it as a lead for the next test, not a
+  result. The live watch keeps the pre-registered rule.
+- No vendor has enough alerts to rank. Microsoft has the most with a CPE,
+  20.
 
 ## KEV stability and time to KEV
 
