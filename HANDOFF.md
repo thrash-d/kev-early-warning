@@ -224,6 +224,35 @@ unverified.
 - Telegram and Exploit-DB timestamps before 2024 look backfilled.
 - Attributing faster PoCs to AI is not supported by this data.
 
+## Open problems from the 2026-10-15 review
+
+Fix these before writing anything up.
+
+1. The honeypot "first attack" date may be a detection date. `honeypot.py`
+   uses the CIRCL `creation_timestamp` of the first Shadowserver sighting.
+   Shadowserver can only tag a CVE once it has a detection for it, and
+   detections are often written from public exploit code. If so, "nuclei
+   before first attack" is partly circular. Hints: median publication to
+   first attack is 102 days, and Bluesky mentions come first 93.7% of the
+   time, which looks like CVE-feed bots posting at publication. Check how
+   Shadowserver dates and tags honeypot events, and report lead time against
+   publication alongside lead time against the first sighting.
+1. The rebuild breaks at `honeypot.py` and `export_viz.py`. Both read table
+   `ssvc`, which no script creates.
+1. Several `FINDINGS.md` numbers come from inline queries with no script:
+   current-score inflation, the HN deployable rule, the PoC-or-HN combination,
+   the zero-day split and the bulk-owner filter.
+1. `PLAN.md` methods never ran: Kaplan-Meier survival for lead time, the
+   velocity signal (question 7), time to KEV by year (question 8), and KEV
+   date rewrites and removals (question 6).
+1. Novelty is unconfirmed in two places: TIBlender (arXiv 2606.04580) was not
+   read in full before claiming Hacker News as new, and the GPM paper's EPSS v5
+   link is unverified.
+1. EPSS terms of use are unchecked, which blocks the open-dataset deliverable.
+1. No `requirements.txt` and no README.
+1. The dashboard artifact link belongs to another account. The page source is
+   `viz/index.html`.
+
 ## What comes next
 
 1. Build `early_watch.py`: a local daily script, run by Windows Task
