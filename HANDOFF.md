@@ -282,9 +282,8 @@ alone. For a private view of alerts on software you run, list products in
 
 1. Keep running `early_watch.py` through 2027-01-13. Check
    `watch/status.md` against the baselines in `FINDINGS.md`.
-1. Send the drafts in `drafts/` once you have read them: the email to the
-   FIRST EPSS SIG and the email to the GPM authors. Both go out under the
-   Thrash'd name; check the sign-off first.
+1. The emails in `drafts/` will not be sent, so the questions they ask in
+   the open problems above stay unanswered unless the data answers them.
 1. Finish `drafts/post.md` after the 90-day run. The placeholders marked
    TODO take the live-watch numbers. It leads with the KEV gap and the
    alert-budget comparison, not honeypot lead times.
