@@ -732,7 +732,8 @@ week of publication, which leaves little room for any early-warning signal.
 
 Script: `early_watch.py`. Status: `watch/status.md`. Alert ledger:
 `watch/alerts.csv`. Pre-registered on 2026-10-16, before the first run. The
-rule, arms, outcome and baselines below do not change during the run.
+rule, arms, outcome and baselines below do not change during the run,
+except through the dated amendment at the end of this section.
 
 - Run window: signals dated 2026-10-16 to 2027-01-13 (90 days). Final
   scoring on 2027-07-12, when the last alert's 180-day follow-up ends.
@@ -820,3 +821,16 @@ closest to its own volume, as a second result.
 Baseline correction: the EPSS arm skips model-switch days, but the 36.5 a
 month at 7.87% above didn't. With switch days skipped, `honeypot.py` gives
 32.0 a month at 7.55%, and `watch/status.md` shows that.
+
+Recalibration storms: EPSS sometimes lifts many CVEs at once with no
+change of model version. On 2026-08-23, 1,921 CVEs first crossed 0.02 and
+132 first crossed 0.10. A day like that inside the run would swell the low
+thresholds and could decide which arm is closest. So a day whose first
+crossings of a threshold exceed a fixed cap raises no alerts at that
+threshold, as with model-switch days. The caps are ten times the median
+daily first crossings from 2026-07-08 to 2026-10-15 in
+`watch/state/epss_cross.csv`: 30 at 0.10, 50 at 0.05, 90 at 0.03 and 130 at
+0.02. Over that span they catch 2026-08-23 at every threshold, 2026-07-24
+at every threshold, 2026-08-24 at 0.10 and 0.05, and 2026-09-24 at
+0.03 and 0.02. `watch/status.md` also names the EPSS arm closest to
+`poc_or_hn`.
