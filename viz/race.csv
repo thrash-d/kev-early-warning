@@ -1,8 +1,0 @@
-signal,before,same_day,after,never,median_lead_days
-nuclei template,0.6683,0.0341,0.078,0.2195,76.0
-EPSS ≥ 0.10,0.4976,0.0049,0.2146,0.2829,72.5
-Any GitHub PoC,0.4341,0.0244,0.0488,0.4927,85.0
-CISA SSVC “poc”,0.439,0.0049,0.0341,0.522,103.5
-PoC from 2nd author,0.2585,0.0341,0.0732,0.6341,59.0
-CISA KEV listing,0.2146,0.0098,0.1122,0.6634,29.0
-Hacker News,0.0829,0.0195,0.0439,0.8537,61.0

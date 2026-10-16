@@ -37,26 +37,6 @@ def write(name, header, rows):
     print(name, len(rows))
 
 
-race = []
-for name, src in SIGNALS.items():
-    r = q(f"""SELECT avg(coalesce(s.fs < a.ad, false)::INT), avg(coalesce(s.fs = a.ad, false)::INT),
-                     avg(coalesce(s.fs > a.ad, false)::INT), avg((s.fs IS NULL)::INT), median(a.ad - s.fs) FILTER (s.fs < a.ad)
-              FROM att a LEFT JOIN {src} s USING (cve)""")[0]
-    race.append((name, *(round(x, 4) for x in r[:4]), r[4]))
-write("race.csv", ["signal", "before", "same_day", "after", "never", "median_lead_days"], race)
-
-months = 529 / 30.44
-knee = []
-for combo in (["nuclei template"], ["nuclei template", "EPSS ≥ 0.10"], ["nuclei template", "Any GitHub PoC"],
-              ["nuclei template", "CISA SSVC “poc”"], ["nuclei template", "Any GitHub PoC", "CISA SSVC “poc”"],
-              ["EPSS ≥ 0.10"], ["Any GitHub PoC"], ["CISA SSVC “poc”"]):
-    u = " UNION ALL ".join(f"SELECT * FROM {SIGNALS[k]}" for k in combo)
-    pod = q(f"SELECT avg(coalesce(s.fs < a.ad, false)::INT) FROM att a LEFT JOIN (SELECT cve, min(fs) fs FROM ({u}) GROUP BY cve) s USING (cve)")[0][0]
-    vol = q(f"""SELECT count(*) FROM (SELECT cve, min(fs) fs FROM ({u}) GROUP BY cve) s JOIN nvd n USING (cve)
-                WHERE s.fs BETWEEN DATE '2024-11-01' AND DATE '2026-04-14' AND s.fs - n.published <= 90""")[0][0]
-    knee.append((" + ".join(combo), round(pod, 4), round(vol / months, 1)))
-write("knee.csv", ["rule", "catches_before_attack", "alerts_per_month"], knee)
-
 write("kev_gap.csv", ["vendor", "not_in_kev", "in_kev"], q("""
     WITH h AS (SELECT DISTINCT cve FROM circl WHERE type = 'exploited' AND source_family = 'shadowserver_honeypot')
     SELECT coalesce(n.cpe_vendor, '(no CPE)') v, count(*) FILTER (h.cve NOT IN (SELECT cve FROM kev)) nk,
@@ -71,6 +51,7 @@ write("event.csv", ["cohort", "t", "median_epss", "share_ge_010"], q(f"""
     WHERE k.date_added NOT IN ({BACKFILL}) AND e.day - k.date_added BETWEEN -60 AND 60
     GROUP BY 1, 2 ORDER BY 1, 2"""))
 
+# Not on the dashboard; HANDOFF.md cites it.
 write("poc_speed.csv", ["year", "cves_published", "median_days_to_first_poc", "share_poc_within_30d"], q("""
     WITH f AS (SELECT p.cve, p.created FROM poc_repos_seen p JOIN nvd n USING (cve) WHERE NOT p.fork AND p.created >= n.published),
     c AS (SELECT n.cve, year(n.published) y, n.published, min(f.created) fp FROM nvd n LEFT JOIN f USING (cve)
@@ -84,16 +65,69 @@ write("flood.csv", ["month", "cves_published", "kev_added"], q(f"""
          k AS (SELECT strftime(date_added, '%Y-%m') mo, count(*) n FROM kev WHERE date_added NOT IN ({BACKFILL}) GROUP BY 1)
     SELECT m.mo, m.n, coalesce(k.n, 0) FROM m LEFT JOIN k USING (mo) ORDER BY 1"""))
 
+# Equal-budget comparison: same rules and windows as hn_eval.py and rigor.py (365-day follow-up).
+SIGNAL_START, SIGNAL_END = "2022-01-01", "2025-10-14"
+SWITCHES = "DATE '2022-02-04', DATE '2023-03-07', DATE '2025-03-17', DATE '2026-06-15'"
+budget_rules = {
+    "2nd-author PoC or Hacker News": f"""(SELECT cve, min(fs) AS fs FROM (SELECT * FROM {O2} UNION ALL
+                                        SELECT * FROM {SIGNALS['Hacker News']}) GROUP BY cve)""",
+    "EPSS reaches 0.10": f"(SELECT * FROM {SIGNALS['EPSS ≥ 0.10']} WHERE fs NOT IN ({SWITCHES}))",
+}
+budget_months = q(f"SELECT DATE '{SIGNAL_END}' - DATE '{SIGNAL_START}'")[0][0] / 30.44
+budget = []
+for name, src in budget_rules.items():
+    n, hits = q(f"""
+        SELECT count(*), count(*) FILTER (k.date_added > s.fs AND k.date_added <= s.fs + 365)
+        FROM {src} s JOIN nvd n USING (cve) LEFT JOIN kev k USING (cve)
+        WHERE s.fs BETWEEN DATE '{SIGNAL_START}' AND DATE '{SIGNAL_END}' AND s.fs - n.published <= 90
+          AND (k.date_added IS NULL OR k.date_added > s.fs)""")[0]
+    pod = q(f"""
+        SELECT avg(coalesce(s.fs < k.date_added, false)::INT) FROM kev k JOIN nvd n USING (cve) LEFT JOIN {src} s USING (cve)
+        WHERE k.date_added BETWEEN DATE '2022-01-01' AND DATE '2026-10-14' AND k.date_added NOT IN ({BACKFILL})
+          AND k.date_added - n.published <= 90""")[0][0]
+    budget.append((name, round(n / budget_months, 1), round(hits / n, 4), round(pod, 4)))
+write("budget.csv", ["rule", "alerts_per_month", "precision", "caught_before_kev"], budget)
+
+# Yes/no outcome against honeypots, as in honeypot.py: KEV or a honeypot sighting within 180 days.
+hp_rules = {
+    "nuclei template": SIGNALS["nuclei template"],
+    "PoC from 2nd author": O2,
+    "2nd-author PoC or nuclei": f"""(SELECT cve, min(fs) AS fs FROM (SELECT * FROM {O2} UNION ALL
+                                    SELECT * FROM {SIGNALS['nuclei template']}) GROUP BY cve)""",
+    "EPSS reaches 0.10": SIGNALS["EPSS ≥ 0.10"],
+    "Hacker News": SIGNALS["Hacker News"],
+    "Any GitHub PoC": SIGNALS["Any GitHub PoC"],
+    "CISA SSVC poc label": SIGNALS["CISA SSVC “poc”"],
+}
+hp_months = q("SELECT (DATE '2026-04-14' - DATE '2024-11-01') / 30.44")[0][0]
+hp = []
+for name, src in hp_rules.items():
+    n, kev_hit, any_hit = q(f"""
+        WITH s AS (SELECT * FROM {src}),
+             outcome AS (SELECT cve, min(d) AS d FROM (SELECT cve, date_added AS d FROM kev UNION ALL
+                                                       SELECT cve, ad FROM att) GROUP BY cve)
+        SELECT count(*), count(*) FILTER (k.date_added > s.fs AND k.date_added <= s.fs + 180),
+               count(*) FILTER (o.d > s.fs AND o.d <= s.fs + 180)
+        FROM s JOIN nvd n USING (cve) LEFT JOIN kev k USING (cve) LEFT JOIN outcome o USING (cve)
+        WHERE s.fs BETWEEN DATE '2024-11-01' AND DATE '2026-04-14' AND s.fs - n.published <= 90
+          AND (o.d IS NULL OR o.d > s.fs)""")[0]
+    hp.append((name, round(n / hp_months, 1), round(kev_hit / n, 4), round(any_hit / n, 4)))
+write("honeypot_precision.csv", ["rule", "alerts_per_month", "precision_kev", "precision_kev_or_honeypot"], hp)
+
+# EPSS reaction to a new nuclei template, as in epss_v5.py.
+write("v5_templates.csv", ["month", "model", "templates", "share_ge_010_day14"], q("""
+    WITH t AS (SELECT cve, min(timezone('UTC', first_seen))::DATE AS fs FROM signals WHERE source = 'nuclei' GROUP BY cve)
+    SELECT strftime(t.fs, '%Y-%m'), any_value(f.model), count(*), round(avg((a.epss >= 0.10)::INT), 4)
+    FROM t JOIN nvd n USING (cve) JOIN epss_files f ON f.day = t.fs + 14
+    JOIN epss b ON b.cve = t.cve AND b.day = t.fs - 1 JOIN epss a ON a.cve = t.cve AND a.day = t.fs + 14
+    WHERE t.fs BETWEEN DATE '2025-06-01' AND DATE '2026-09-30' AND t.fs - n.published BETWEEN 0 AND 90
+      AND NOT (DATE '2026-06-15' BETWEEN t.fs - 1 AND t.fs + 14)
+    GROUP BY 1 ORDER BY 1"""))
+
 h = q("""SELECT count(DISTINCT cve), count(DISTINCT cve) FILTER (cve NOT IN (SELECT cve FROM kev))
          FROM circl WHERE type = 'exploited' AND source_family = 'shadowserver_honeypot'""")[0]
-nuc = next(r for r in race if r[0] == "nuclei template")
-kev = next(r for r in race if r[0] == "CISA KEV listing")
 write("headline.csv", ["metric", "value"], [
     ("honeypot_exploited_cves", h[0]),
     ("honeypot_exploited_not_in_kev", h[1]),
     ("share_not_in_kev", round(h[1] / h[0], 4)),
-    ("attacked_cves_studied", q("SELECT count(*) FROM att")[0][0]),
-    ("nuclei_before_attack", nuc[1]),
-    ("nuclei_median_lead_days", nuc[5]),
-    ("kev_before_attack", kev[1]),
 ])

@@ -7,7 +7,7 @@
 .ww-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0;position:relative}
 .ww-card h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0;text-wrap:balance}
 .ww-note{margin:0;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.45}
-.ww-chart{min-height:260px;position:relative}
+.ww-chart{min-height:220px;position:relative}
 .ww-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs) var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .ww-legend span{display:inline-flex;align-items:center;gap:6px}
 .ww-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
@@ -16,6 +16,12 @@
 .ww-method{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);max-width:78ch;line-height:1.55;margin:0}
 .ww svg text{fill:var(--color-fg-muted);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
 .ww svg text.ww-lbl{fill:var(--color-fg)}
+.ww-tablewrap{overflow-x:auto}
+.ww table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.ww th{text-align:right;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);padding:var(--cds-pad-xs) var(--cds-pad-sm);border-bottom:1px solid var(--color-border-line)}
+.ww td{text-align:right;padding:var(--cds-pad-xs) var(--cds-pad-sm);border-bottom:1px solid var(--color-border-line)}
+.ww th:first-child,.ww td:first-child{text-align:left}
+.ww td.ww-best{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
 .ww-fail{display:flex;align-items:center;justify-content:center;gap:8px;min-height:inherit;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
 .ww-fail::before{content:"";width:.375rem;height:.375rem;border-radius:50%;background:var(--color-bad)}
 .ww [data-dash-source-state=empty]{color:transparent}
@@ -26,48 +32,56 @@
   <header>
     <h1 id="title">Who warns first</h1>
     <p class="ww-lede" id="lede">Shadowserver honeypots caught attackers exploiting
-      <b class="dash-skeleton" data-source="headline" data-field="value" data-where="metric=honeypot_exploited_cves"></b> CVEs.
+      <b class="dash-skeleton" data-source="headline" data-field="value" data-where="metric=honeypot_exploited_cves"></b> CVEs, and
       <b class="dash-skeleton" data-source="headline" data-field="value" data-where="metric=share_not_in_kev"></b> of them are not in CISA's Known Exploited Vulnerabilities catalog.
-      For newly published CVEs, a free nuclei scanner template appeared before the first tagged honeypot sighting
-      <b class="dash-skeleton" data-source="headline" data-field="value" data-where="metric=nuclei_before_attack"></b> of the time, a median of
-      <b class="dash-skeleton" data-source="headline" data-field="value" data-where="metric=nuclei_median_lead_days"></b> days early.
-      CISA's catalog came first
-      <b class="dash-skeleton" data-source="headline" data-field="value" data-where="metric=kev_before_attack"></b> of the time. Shadowserver tags a CVE only after it writes a detection rule, so the first sighting can trail the first real attack by weeks; treat these lead times as upper bounds.</p>
+      At about the same alert load, a second GitHub author's exploit code or a Hacker News mention flagged
+      <b class="dash-skeleton" data-source="budget" data-field="caught_before_kev" data-where="rule=2nd-author PoC or Hacker News"></b> of new KEV entries before CISA listed them. An EPSS score of 0.10 flagged
+      <b class="dash-skeleton" data-source="budget" data-field="caught_before_kev" data-where="rule=EPSS reaches 0.10"></b>.</p>
   </header>
 
-  <section class="ww-card" id="race">
-    <h2>Which public signal shows up before attackers do</h2>
-    <p class="ww-note">CVEs published since November 2024 that honeypots later saw exploited. Each bar splits them by when the signal first appeared, relative to the first tagged sighting.</p>
-    <div class="ww-legend" data-source="race" id="race-legend"></div>
-    <div class="ww-chart" id="race-chart" data-source="race"></div>
+  <section class="ww-card" id="budget">
+    <h2>Same alert budget, different results</h2>
+    <p class="ww-note">Alerts only on CVEs at most 90 days old, from 2022-01-01 to 2025-10-14. A hit is a KEV listing within a year of the alert. "Caught before KEV" covers KEV entries listed within 90 days of publication. KEV is incomplete, so hit rates are a floor.</p>
+    <div class="ww-legend" data-source="budget" id="budget-legend"></div>
+    <div class="ww-chart" id="budget-chart" data-source="budget" style="min-height:200px"></div>
   </section>
 
   <div class="ww-grid">
-    <section class="ww-card" id="knee">
-      <h2>What it costs to miss fewer attacks</h2>
-      <p class="ww-note">Share of attacked CVEs caught before the first tagged sighting, against alerts per month on CVEs up to 90 days old, internet-wide. Past about three in four, every extra point costs hundreds of alerts.</p>
-      <div class="ww-legend" data-source="knee" id="knee-legend"></div>
-      <div class="ww-chart" id="knee-chart" data-source="knee"></div>
-    </section>
     <section class="ww-card" id="gap">
       <h2>What CISA's catalog misses</h2>
       <p class="ww-note">Honeypot-exploited CVEs by vendor of the first product mapping, split by whether the CVE is in KEV. Consumer routers and CVEs with no product mapping are the largest gaps.</p>
       <div class="ww-legend" data-source="kev_gap" id="gap-legend"></div>
       <div class="ww-chart" id="gap-chart" data-source="kev_gap"></div>
     </section>
+    <section class="ww-card" id="precision">
+      <h2>How often an alert is followed by real exploitation</h2>
+      <p class="ww-note">Alerts from 2024-11-01 to 2026-04-14 on CVEs at most 90 days old. A hit is a KEV listing, or a Shadowserver honeypot sighting, within 180 days. Honeypots tag only bugs they have rules for, which favors signals built on exploit code.</p>
+      <div class="ww-tablewrap">
+        <table id="precision-table" data-source="honeypot_precision" data-row-key="rule">
+          <thead><tr>
+            <th data-field="rule">Alert rule</th>
+            <th data-field="alerts_per_month">Alerts per month</th>
+            <th data-field="precision_kev">Hit rate, KEV</th>
+            <th data-field="precision_kev_or_honeypot">Hit rate, KEV or honeypot</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
   <div class="ww-grid">
     <section class="ww-card" id="cliff">
       <h2>The exploit-prediction score jumps on listing day, not before</h2>
-      <p class="ww-note">Share of KEV entries with EPSS at or above 0.10, from 60 days before to 60 days after the listing day, by CVE age at listing. Backfill batches excluded.</p>
+      <p class="ww-note">Share of KEV entries with EPSS at or above 0.10, from 60 days before to 60 days after the listing day, by CVE age at listing. Backfill batches excluded. Models since 2023 use KEV membership as an input.</p>
       <div class="ww-legend" data-source="event" id="cliff-legend"></div>
-      <div class="ww-chart" id="cliff-chart" data-source="event"></div>
+      <div class="ww-chart" id="cliff-chart" data-source="event" style="min-height:260px"></div>
     </section>
-    <section class="ww-card" id="speed">
-      <h2>Exploit code arrives faster every year</h2>
-      <p class="ww-note">Median days from CVE publication to the first public GitHub PoC, for CVEs that got one within a year, by publication year. 2026 runs to September 14.</p>
-      <div class="ww-chart" id="speed-chart" data-source="poc_speed"></div>
+    <section class="ww-card" id="v5">
+      <h2>EPSS v5 reacts less to new exploit code</h2>
+      <p class="ww-note">Of new CVEs (at most 90 days old) that got their first nuclei scanner template each month, the share with EPSS at or above 0.10 two weeks later. The v2026.06.15 model went live on 2026-06-15.</p>
+      <div class="ww-legend" data-source="v5_templates" id="v5-legend"></div>
+      <div class="ww-chart" id="v5-chart" data-source="v5_templates" style="min-height:260px"></div>
     </section>
   </div>
 
@@ -77,14 +91,15 @@
     <div class="ww-chart" id="flood-chart" data-source="flood" style="min-height:300px"></div>
   </section>
 
-  <p class="ww-method" id="method">Data: the daily EPSS archive from FIRST, CISA KEV and its change history, NVD, PoC-in-GitHub history replayed weekly so deleted repos count, nuclei-templates git history, CISA vulnrichment, Hacker News through Algolia, and Shadowserver honeypot sightings through CIRCL vulnerability-lookup. Honeypots see only network-reachable, mass-exploited bugs. KEV listing dates have no time of day, so "same day" is the finest step.</p>
+  <p class="ww-method" id="method">Every EPSS figure uses only the scores published on that day. Data comes from the daily EPSS archive at FIRST, CISA KEV and its change history, NVD, PoC-in-GitHub history replayed weekly so deleted repos count, nuclei-templates git history, CISA vulnrichment, Hacker News through Algolia, and Shadowserver honeypot sightings through CIRCL vulnerability-lookup. Honeypots see only network-reachable, mass-exploited bugs, and tag a CVE only after writing a detection rule for it. KEV listing dates have no time of day, so a day is the finest step.</p>
 </div>
 
 <script>
 (function () {
   const pct = d3.format('.0%');
+  const pct1 = d3.format('.1%');
   const num = d3.format(',');
-  const days = d3.format(',.0f');
+  const one = d3.format(',.1f');
   const C = () => dash.colors;
   const MUTED = 'var(--cds-chart-muted)';
 
@@ -132,101 +147,55 @@
     }));
   }
 
-  function headline() {
-    const r = rows('headline');
-    const st = dash.data('headline').status;
-    document.querySelectorAll('#lede [data-source="headline"]').forEach(el => {
-      el.classList.toggle('dash-skeleton', st === 'loading');
-      if (!r) { el.textContent = '—'; return; }
-      const metric = el.dataset.where.split('=')[1];
-      const row = r.find(x => x.metric === metric);
-      const v = row ? Number(row.value) : NaN;
-      if (isNaN(v)) { el.textContent = '—'; return; }
-      el.textContent = metric.includes('days') ? days(v) : (metric.startsWith('share') || metric.endsWith('attack')) ? pct(v) : num(v);
+  function lede() {
+    document.querySelectorAll('#lede [data-source]').forEach(el => {
+      const id = el.dataset.source;
+      el.classList.toggle('dash-skeleton', dash.data(id).status === 'loading');
+      const r = rows(id);
+      const [col, val] = el.dataset.where.split('=');
+      const row = r && r.find(x => x[col] === val);
+      const v = row ? Number(row[el.dataset.field]) : NaN;
+      el.textContent = isNaN(v) ? '—' : (v <= 1 ? pct(v) : num(v));
     });
   }
 
-  function drawRace() {
-    const el = document.getElementById('race-chart');
-    const leg = document.getElementById('race-legend');
-    const keys = [['before', 'Before first sighting', C()[0]], ['same', 'Same day', C()[3]], ['after', 'After', C()[1]], ['never', 'Never', MUTED]];
-    if (!ready(el, 'race')) { leg.replaceChildren(); return; }
-    legend(leg, keys.map(k => [k[1], k[2]]));
+  const METRICS = [['alerts_per_month', 'Alerts per month', one], ['precision', 'Hit rate', pct1], ['caught_before_kev', 'Caught before KEV', pct1]];
+  function drawBudget() {
+    const el = document.getElementById('budget-chart');
+    const leg = document.getElementById('budget-legend');
+    if (!ready(el, 'budget')) { leg.replaceChildren(); return; }
+    const data = rows('budget').map(r => ({ rule: r.rule, alerts_per_month: +r.alerts_per_month, precision: +r.precision, caught_before_kev: +r.caught_before_kev }));
+    const colors = data.map((d, i) => i === 0 ? C()[0] : MUTED);
+    legend(leg, data.map((d, i) => [d.rule, colors[i]]));
     const card = el.closest('.ww-card'); const tip = tipFor(card);
-    const data = rows('race').map(r => ({ s: r.signal, before: +r.before, same: +r.same_day, after: +r.after, never: +r.never, lead: +r.median_lead_days }))
-      .sort((a, b) => b.before - a.before);
-    const W = Math.max(320, el.clientWidth), rowH = 36, H = data.length * rowH + 26;
+    const W = Math.max(300, el.clientWidth), barH = 16, groupH = data.length * (barH + 4) + 22, H = METRICS.length * groupH;
     const svg = svgIn(el, W, H);
-    const lw = d3.max(data, d => textW(svg, d.s)) + 12;
-    const x = d3.scaleLinear([0, 1], [lw, W - 6]);
-    const y = d3.scaleBand(data.map(d => d.s), [0, H - 26]).padding(0.3);
-    const g = svg.append('g');
-    data.forEach(d => {
-      let cum = 0;
-      const row = g.append('g');
-      keys.forEach(([k, , color]) => {
-        const w = x(cum + d[k]) - x(cum);
-        if (w > 0) row.append('rect').attr('x', x(cum)).attr('y', y(d.s)).attr('height', y.bandwidth())
-          .attr('width', Math.max(0, w - 2)).attr('rx', 3).style('fill', color);
-        cum += d[k];
+    const lw = d3.max(METRICS, m => textW(svg, m[1])) + 16;
+    const endW = textW(svg, '00.0%') + 10;
+    METRICS.forEach(([key, label, fmt], gi) => {
+      const top = gi * groupH + 4;
+      const x = d3.scaleLinear([0, d3.max(data, d => d[key])], [lw, W - endW]);
+      svg.append('text').attr('class', 'ww-lbl').attr('x', lw - 10).attr('y', top + (data.length * (barH + 4)) / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(label);
+      data.forEach((d, i) => {
+        const y = top + i * (barH + 4);
+        svg.append('rect').attr('x', x(0)).attr('y', y).attr('height', barH).attr('width', Math.max(2, x(d[key]) - x(0))).attr('rx', 4).style('fill', colors[i]);
+        svg.append('text').attr('class', i === 0 ? 'ww-lbl' : '').attr('x', x(d[key]) + 6).attr('y', y + barH / 2).attr('dy', '0.35em').text(fmt(d[key]));
+        svg.append('rect').attr('x', 0).attr('y', y - 2).attr('width', W).attr('height', barH + 4).style('fill', 'transparent')
+          .on('mousemove', ev => showTip(tip, card, ev, [d.rule, `Alerts per month: ${one(d.alerts_per_month)}`, `Hit rate: ${pct1(d.precision)}`, `Caught before KEV: ${pct1(d.caught_before_kev)}`]))
+          .on('mouseleave', () => { tip.hidden = true; });
       });
-      row.append('text').attr('class', 'ww-lbl').attr('x', lw - 10).attr('y', y(d.s) + y.bandwidth() / 2).attr('dy', '0.35em')
-        .attr('text-anchor', 'end').text(d.s);
-      const bw = x(d.before) - x(0);
-      row.append('text').attr('x', bw > 40 ? x(d.before) - 6 : x(d.before) + 4).attr('y', y(d.s) + y.bandwidth() / 2).attr('dy', '0.35em')
-        .attr('text-anchor', bw > 40 ? 'end' : 'start').style('fill', bw > 40 ? 'var(--color-bg)' : 'var(--color-fg)').text(pct(d.before));
-      row.append('rect').attr('x', 0).attr('y', y(d.s) - 4).attr('width', W).attr('height', y.bandwidth() + 8).style('fill', 'transparent')
-        .on('mousemove', ev => showTip(tip, card, ev, [d.s, `Before first sighting: ${pct(d.before)}` + (d.before ? `, median ${days(d.lead)} days early` : ''),
-          `Same day: ${pct(d.same)}`, `After: ${pct(d.after)}`, `Never: ${pct(d.never)}`]))
-        .on('mouseleave', () => { tip.hidden = true; });
-    });
-    styleAxis(svg.append('g').attr('transform', `translate(0,${H - 22})`).call(d3.axisBottom(x).ticks(4).tickFormat(pct).tickSizeOuter(0)));
-  }
-
-  function shortRule(s) {
-    return s.replace(/nuclei template/g, 'nuclei').replace(/Any GitHub PoC/g, 'GitHub PoC').replace(/CISA SSVC “poc”/g, 'SSVC poc').replace(/EPSS ≥ 0\.10/g, 'EPSS');
-  }
-  function drawKnee() {
-    const el = document.getElementById('knee-chart');
-    const leg = document.getElementById('knee-legend');
-    if (!ready(el, 'knee')) { leg.replaceChildren(); return; }
-    legend(leg, [['nuclei plus other signals', C()[0]], ['Single signal', MUTED]]);
-    const card = el.closest('.ww-card'); const tip = tipFor(card);
-    const data = rows('knee').map(r => ({ rule: r.rule, c: +r.catches_before_attack, a: +r.alerts_per_month, combo: r.rule.startsWith('nuclei') }));
-    const W = Math.max(300, el.clientWidth), H = 280, ml = 44, mb = 30;
-    const svg = svgIn(el, W, H);
-    const x = d3.scaleLog([10, 3000], [ml, W - 12]);
-    const y = d3.scaleLinear([0.3, 1], [H - mb, 10]);
-    styleAxis(svg.append('g').attr('transform', `translate(0,${H - mb})`).call(d3.axisBottom(x).tickValues([10, 30, 100, 300, 1000, 3000]).tickFormat(d3.format(',')).tickSizeOuter(0)));
-    styleAxis(svg.append('g').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(pct).tickSize(-(W - ml - 12))));
-    svg.append('text').attr('x', W - 12).attr('y', H - mb - 6).attr('text-anchor', 'end').text('alerts per month (log scale)');
-    const front = data.filter(d => d.combo).sort((a, b) => a.a - b.a);
-    svg.append('path').datum(front).attr('d', d3.line(d => x(d.a), d => y(d.c))).style('fill', 'none').style('stroke', C()[0])
-      .attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round');
-    data.forEach(d => {
-      const cx = x(d.a), cy = y(d.c);
-      svg.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 5).style('fill', d.combo ? C()[0] : 'var(--color-panel)')
-        .style('stroke', d.combo ? C()[0] : MUTED).attr('stroke-width', 2);
-      const label = `${shortRule(d.rule)} · ${pct(d.c)}`;
-      const w = textW(svg, label);
-      const right = cx + 9 + w < W - 4;
-      svg.append('text').attr('class', d.combo ? 'ww-lbl' : '').attr('x', right ? cx + 9 : cx - 9).attr('y', cy).attr('dy', '0.35em')
-        .attr('text-anchor', right ? 'start' : 'end').text(label);
-      svg.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 14).style('fill', 'transparent')
-        .on('mousemove', ev => showTip(tip, card, ev, [d.rule, `Caught before first sighting: ${pct(d.c)}`, `Alerts per month: ${d3.format(',.1f')(d.a)}`]))
-        .on('mouseleave', () => { tip.hidden = true; });
     });
   }
 
   const VENDOR = { '(no CPE)': 'No product mapping', apache: 'Apache', totolink: 'TOTOLINK', dlink: 'D-Link', cisco: 'Cisco', citrix: 'Citrix',
-    wavlink: 'Wavlink', atlassian: 'Atlassian', oracle: 'Oracle', netgear: 'NETGEAR', microsoft: 'Microsoft', ivanti: 'Ivanti', zyxel: 'Zyxel', tenda: 'Tenda' };
+    wavlink: 'Wavlink', atlassian: 'Atlassian', oracle: 'Oracle', netgear: 'NETGEAR', qnap: 'QNAP', cuppacms: 'CuppaCMS' };
   function drawGap() {
     const el = document.getElementById('gap-chart');
     const leg = document.getElementById('gap-legend');
     if (!ready(el, 'kev_gap')) { leg.replaceChildren(); return; }
     legend(leg, [['Not in KEV', C()[0]], ['In KEV', MUTED]]);
     const card = el.closest('.ww-card'); const tip = tipFor(card);
-    const data = rows('kev_gap').map(r => ({ v: VENDOR[r.vendor] || r.vendor, raw: r.vendor, out: +r.not_in_kev, inn: +r.in_kev }))
+    const data = rows('kev_gap').map(r => ({ v: VENDOR[r.vendor] || r.vendor, out: +r.not_in_kev, inn: +r.in_kev }))
       .sort((a, b) => b.out - a.out).slice(0, 10);
     const W = Math.max(300, el.clientWidth), rowH = 26, H = data.length * rowH + 24;
     const svg = svgIn(el, W, H);
@@ -244,6 +213,23 @@
         .on('mouseleave', () => { tip.hidden = true; });
     });
     styleAxis(svg.append('g').attr('transform', `translate(0,${H - 20})`).call(d3.axisBottom(x).ticks(4).tickFormat(d3.format('d')).tickSizeOuter(0)));
+  }
+
+  function drawPrecision() {
+    const tbody = document.querySelector('#precision-table tbody');
+    const r = rows('honeypot_precision');
+    if (!r) { tbody.replaceChildren(); return; }
+    const best = d3.max(r, x => +x.precision_kev_or_honeypot);
+    tbody.replaceChildren(...[...r].sort((a, b) => b.precision_kev_or_honeypot - a.precision_kev_or_honeypot).map(x => {
+      const tr = document.createElement('tr');
+      const cells = [x.rule, one(+x.alerts_per_month), pct1(+x.precision_kev), pct1(+x.precision_kev_or_honeypot)];
+      cells.forEach((c, i) => {
+        const td = document.createElement('td'); td.textContent = c;
+        if (i === 3 && +x.precision_kev_or_honeypot === best) td.className = 'ww-best';
+        tr.appendChild(td);
+      });
+      return tr;
+    }));
   }
 
   const COHORTS = ['Published ≤90 days before', '90 days – 2 years', 'Older than 2 years'];
@@ -277,26 +263,31 @@
       .on('mouseleave', () => { tip.hidden = true; rule.style('opacity', 0); });
   }
 
-  function drawSpeed() {
-    const el = document.getElementById('speed-chart');
-    if (!ready(el, 'poc_speed')) return;
+  function drawV5() {
+    const el = document.getElementById('v5-chart');
+    const leg = document.getElementById('v5-legend');
+    if (!ready(el, 'v5_templates')) { leg.replaceChildren(); return; }
+    const data = rows('v5_templates').map(r => ({ m: r.month, date: new Date(r.month + '-01T00:00:00Z'), model: r.model, n: +r.templates, s: +r.share_ge_010_day14 }));
+    const newest = data[data.length - 1].model;
+    legend(leg, [[`${newest} (v5)`, C()[0]], ['Earlier model', MUTED]]);
     const card = el.closest('.ww-card'); const tip = tipFor(card);
-    const data = rows('poc_speed').map(r => ({ y: String(r.year), d: +r.median_days_to_first_poc, n: +r.cves_published, s: +r.share_poc_within_30d }));
-    const W = Math.max(300, el.clientWidth), H = 260, ml = 36, mb = 30;
+    const W = Math.max(300, el.clientWidth), H = 260, ml = 40, mb = 30;
     const svg = svgIn(el, W, H);
-    const x = d3.scaleBand(data.map(d => d.y), [ml, W - 8]).padding(0.3);
-    const y = d3.scaleLinear([0, d3.max(data, d => d.d) * 1.12], [H - mb, 12]);
-    styleAxis(svg.append('g').attr('transform', `translate(0,${H - mb})`).call(d3.axisBottom(x).tickSizeOuter(0)));
-    styleAxis(svg.append('g').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - ml - 8))));
+    const x = d3.scaleBand(data.map(d => d.m), [ml, W - 8]).padding(0.25);
+    const y = d3.scaleLinear([0, Math.max(0.7, d3.max(data, d => d.s))], [H - mb, 14]);
+    styleAxis(svg.append('g').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(pct).tickSize(-(W - ml - 8))));
     const bw = Math.min(32, x.bandwidth());
     data.forEach(d => {
-      const bx = x(d.y) + (x.bandwidth() - bw) / 2;
-      svg.append('rect').attr('x', bx).attr('y', y(d.d)).attr('width', bw).attr('height', y(0) - y(d.d)).attr('rx', 4).style('fill', C()[0]);
-      svg.append('text').attr('class', 'ww-lbl').attr('x', bx + bw / 2).attr('y', y(d.d) - 6).attr('text-anchor', 'middle').text(`${days(d.d)} d`);
-      svg.append('rect').attr('x', x(d.y)).attr('y', 0).attr('width', x.bandwidth()).attr('height', H - mb).style('fill', 'transparent')
-        .on('mousemove', ev => showTip(tip, card, ev, [d.y, `Median days to first PoC: ${days(d.d)}`, `CVEs published: ${num(d.n)}`, `Share with a PoC within 30 days: ${d3.format('.1%')(d.s)}`]))
+      const bx = x(d.m) + (x.bandwidth() - bw) / 2;
+      svg.append('rect').attr('x', bx).attr('y', y(d.s)).attr('width', bw).attr('height', Math.max(0, y(0) - y(d.s))).attr('rx', 4)
+        .style('fill', d.model === newest ? C()[0] : MUTED);
+      svg.append('rect').attr('x', x(d.m)).attr('y', 0).attr('width', x.bandwidth()).attr('height', H - mb).style('fill', 'transparent')
+        .on('mousemove', ev => showTip(tip, card, ev, [d3.utcFormat('%b %Y')(d.date), `At or above 0.10 two weeks later: ${pct(d.s)}`, `New templates: ${num(d.n)}`, `Model: ${d.model}`]))
         .on('mouseleave', () => { tip.hidden = true; });
     });
+    const ticks = data.filter((d, i) => i % 3 === 0).map(d => d.m);
+    styleAxis(svg.append('g').attr('transform', `translate(0,${H - mb})`).call(d3.axisBottom(x).tickValues(ticks)
+      .tickFormat(m => d3.utcFormat('%b %y')(new Date(m + '-01T00:00:00Z'))).tickSizeOuter(0)));
   }
 
   function drawFlood() {
@@ -324,6 +315,6 @@
     styleAxis(svg.append('g').attr('transform', `translate(0,${H - 22})`).call(d3.axisBottom(x).tickValues(years).tickFormat(m => m.slice(0, 4)).tickSizeOuter(0)));
   }
 
-  dash.onData(() => { headline(); drawRace(); drawKnee(); drawGap(); drawCliff(); drawSpeed(); drawFlood(); });
+  dash.onData(() => { lede(); drawBudget(); drawGap(); drawPrecision(); drawCliff(); drawV5(); drawFlood(); });
 })();
 </script>

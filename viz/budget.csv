@@ -1,0 +1,3 @@
+rule,alerts_per_month,precision,caught_before_kev
+2nd-author PoC or Hacker News,26.8,0.1183,0.2255
+EPSS reaches 0.10,28.4,0.0497,0.0793
