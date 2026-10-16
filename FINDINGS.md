@@ -1,0 +1,538 @@
+# Findings log
+
+Results in the order they were produced. Each entry names the script that
+reproduces it. Data cutoff: EPSS 2026-10-14, KEV 2026-10-15.
+
+## Replication of prior work
+
+Script: `replicate.py`. Target: the Barracuda "KEV gap" post. KEV additions 2023-01-01 to 2026-07-23, EPSS history capped at 2026-07-23,
+threshold 0.10.
+
+| CVE filter | n | EPSS first | KEV first | Never | Lead mean / median |
+|---|---|---|---|---|---|
+| None | 787 | 25.3% | 62.3% | 12.5% | 577 / 407 days |
+| Published since 2022 | 654 | 15.6% | 71.1% | 13.3% | 133 / 60 days |
+| Published since 2023 | 622 | 14.6% | 71.7% | 13.7% | 116 / 51 days |
+| Barracuda | ~740 | 19% | 57% | 23% | 201 / not given |
+
+- The direction reproduces: EPSS crosses 0.10 before listing for a minority
+  of KEV CVEs.
+- The "never" share does not reproduce. Barracuda's data source is not stated.
+- Pooled mean lead time depends mostly on CVE age. Report lead time by age
+  cohort.
+
+## Event study
+
+Script: `event_study.py`. Chart: `figures/event_study.png`. EPSS is flat in the 60 days before listing and jumps on the listing day.
+
+| CVE age at listing | n | Share EPSS >= 0.10, day -1 to day +7 |
+|---|---|---|
+| Up to 90 days | 646 | 15.4% to 36.8% |
+| 90 days to 2 years | 234 | 28.2% to 48.7% |
+| Over 2 years | 375 | 54.5% to 63.0% |
+
+## The post-listing jump starts with the 2023 model
+
+Script: `phase2.py`. Share EPSS >= 0.10 from day -1 to day +7, by CVE age and model era at listing:
+
+| Cohort | v2022.01.01 | v2023.03.01 | v2025.03.14 |
+|---|---|---|---|
+| Up to 90 days | 39.0% to 32.4% | 10.6% to 28.9% | 15.7% to 52.0% |
+| 90 days to 2 years | 25.0% to 26.7% | 24.7% to 53.2% | 32.8% to 74.1% |
+| Over 2 years | 54.7% to 54.7% | 41.5% to 62.2% | 69.8% to 90.5% |
+
+The jump is absent in every cohort under v2022 and present in every cohort
+from v2023 on. Cohort mix does not explain it. This matches the EPSS v3 paper,
+which lists KEV membership as an input feature.
+
+## Warning skill
+
+Script: `phase2.py`. KEV listings 2022-01-01 to 2026-10-14, backfill batches excluded. Warnings are
+first upward crossings of the threshold from 2022-01-01 to 2025-10-14. A
+warning counts as a hit when the CVE enters KEV within 365 days after it.
+CVEs already in KEV at crossing are excluded.
+
+Rerun needed: the POD column here and in the age table below came from
+`avg()` without `coalesce`, so KEV CVEs that never crossed the threshold were
+dropped from the denominator. POD is overstated. `phase2.py` is fixed; the
+numbers are not yet regenerated. Lead times, warning volume and FAR are not
+affected.
+
+| Threshold | POD | Lead median [IQR] | Warnings/month | FAR | Warnings on model-switch days |
+|---|---|---|---|---|---|
+| 0.01 | 66.0% | 223 [64-503] | 1,518 | 99.8% | 23.4% |
+| 0.05 | 51.3% | 224 [64-521] | 1,212 | 99.7% | 50.7% |
+| 0.10 | 45.0% | 198 [61-527] | 860 | 99.6% | 48.4% |
+| 0.20 | 38.2% | 199 [60-527] | 502 | 99.5% | 47.3% |
+| 0.50 | 30.2% | 199 [52-544] | 249 | 99.1% | 58.6% |
+
+- FAR counts a warning as false when the CVE is not in KEV within 365 days.
+  KEV is incomplete, so FAR is an upper bound on true false alarms.
+- Model switches cause alert storms. Raw upward 0.10 crossings: 5,333 on
+  2023-03-07 and 10,428 on 2025-03-17, against 25 on 2024-06-12.
+- Without switch days, precision is 0.44% at 0.10 (443 warnings/month) and
+  0.98% at 0.50 (103 warnings/month). The one-year base rate is about 0.083%,
+  so lift is about 5x and 12x. Treat lift as approximate.
+
+Lead time at 0.10 by CVE age at listing:
+
+| Cohort | n | POD | Lead median [IQR] |
+|---|---|---|---|
+| Up to 90 days | 364 | 17.8% | 12 [4-30] days |
+| 90 days to 2 years | 227 | 42.9% | 149 [82-272] days |
+| Over 2 years | 361 | 71.9% | 356 [110-973] days |
+
+Most of the pooled POD comes from old CVEs. For CVEs up to 90 days old, EPSS
+warns before listing 17.8% of the time, with a median lead of 12 days.
+
+## Inflation from current scores
+
+Script: inline query, to move into a script. Share of KEV CVEs (2022-01-01 to
+2026-09-30, backfill excluded) at or above a threshold, using the score from
+the day before listing against the score on 2026-10-14:
+
+| Window | n | Threshold | Day before listing | Current score | Ratio |
+|---|---|---|---|---|---|
+| 2022 on | 943 | 0.10 | 33.0% | 77.1% | 2.3x |
+| 2022 on | 943 | 0.50 | 19.9% | 52.7% | 2.6x |
+| v2023 era on | 618 | 0.10 | 26.7% | 74.3% | 2.8x |
+| v2023 era on | 618 | 0.50 | 17.6% | 51.5% | 2.9x |
+
+Evaluations that score EPSS against KEV with current scores overstate what a
+defender saw in time by 2.3x to 2.9x.
+
+## Who warns first
+
+Scripts: `signals.py` builds first-seen dates per source; `shootout.py` runs
+the comparison. Sources: nuclei-templates and Metasploit first-parent git
+history, PoC-in-GitHub repo creation dates, Exploit-DB `date_published`, MSRC
+CVRF `Exploited:Yes`, and the Project Zero 0-day sheet (date patched).
+
+Spot checks match public timelines. CVE-2021-44228: GitHub PoC 2021-12-09,
+nuclei 2021-12-11. CVE-2024-3400: GitHub PoC 2024-04-13, nuclei 2024-04-16.
+
+Fresh KEV CVEs (published up to 90 days before listing), listings 2022-01-01
+to 2026-10-14, n=643. Share by when the signal first appeared:
+
+| Signal | >30d before | 8-30d | 2-7d | 1d | Same day | After | Never | Median lead |
+|---|---|---|---|---|---|---|---|---|
+| PoC on GitHub | 6.7% | 9.2% | 7.9% | 3.3% | 5.3% | 29.4% | 38.3% | 10d |
+| nuclei template | 3.3% | 5.9% | 4.5% | 1.9% | 1.4% | 17.3% | 65.8% | 12d |
+| Metasploit module | 1.6% | 1.6% | 0.9% | 0.3% | 0.3% | 17.1% | 78.2% | 22d |
+| Exploit-DB | 0.3% | 0.3% | 0.0% | 0.0% | 0.0% | 8.7% | 90.7% | 32d |
+| Any of the four | 8.1% | 10.0% | 8.2% | 3.6% | 5.0% | 32.5% | 32.7% | 12d |
+| EPSS >= 0.10 | 2.2% | 3.6% | 2.6% | 0.6% | 0.5% | 74.3% | 16.2% | 12d |
+
+This table's denominator includes fresh CVEs with no EPSS score before
+listing, so EPSS POD here (9.0%) is lower than the 17.8% above.
+
+Precision for signals first seen 2022-01-01 to 2025-10-14 (hit = KEV within
+365 days):
+
+| Signal | Signals/month | Precision |
+|---|---|---|
+| Metasploit module | 9.0 | 13.4% |
+| nuclei template | 53.5 | 4.5% |
+| PoC on GitHub | 107.3 | 3.5% |
+| Exploit-DB | 17.2 | 2.4% |
+| EPSS >= 0.10, switch days excluded | 443 | 0.44% |
+| EPSS >= 0.50, switch days excluded | 103 | 0.98% |
+
+EPSS on the day before listing, for fresh KEV CVEs whose signal appeared at
+least 2 days earlier:
+
+| Signal present | n | Median EPSS day -1 | Share EPSS >= 0.10 | Median signal lead |
+|---|---|---|---|---|
+| PoC on GitHub | 153 | 0.0186 | 31.5% | 15d |
+| nuclei template | 88 | 0.0994 | 50.0% | 14.5d |
+| Metasploit module | 26 | 0.6252 | 76.9% | 26d |
+
+EPSS responds to Metasploit modules but scores most CVEs with a public GitHub
+PoC below 0.10, a median of 15 days before listing.
+
+## Vendor flag to KEV lag
+
+| Source | n | Median lag | KEV same day or earlier | Within 1 day | Within 7 days | Max |
+|---|---|---|---|---|---|---|
+| MSRC `Exploited:Yes` | 114 | 0 days | 78.9% | 89.5% | 94.7% | 90 days |
+| Project Zero 0-day | 203 | 1 day | 34.5% | 53.7% | 86.7% | 199 days |
+
+Once a major vendor says a bug is exploited, CISA usually lists it the same day
+or the next. Day granularity cannot resolve hours.
+
+## Robustness of the PoC result
+
+Script: `robustness.py`. Fresh KEV CVEs as above. PoC filters use only facts
+known at signal time: repo creation date, fork flag, owner, and NVD
+publication date. Intervals are 95% bootstrap intervals, resampled by CVE.
+
+Survivorship: weekly snapshots of the PoC-in-GitHub history from 2021-01-01
+list 39,376 (CVE, repo) pairs. 13,561 of them are gone from the current
+snapshot. The table below uses every repo seen in any weekly snapshot, which
+approximates what a real-time watcher saw. Repos deleted within a week are
+still missed.
+
+| Signal | Fresh POD | Matched POD | Signals/month | Precision |
+|---|---|---|---|---|
+| PoC, any repo | 29.2% [25.8-32.8] | 47.8% | 215.1 | 1.96% [1.69-2.26] |
+| PoC, no forks, not before publication | 26.1% [22.7-29.5] | 44.8% | 178.4 | 2.17% [1.86-2.53] |
+| PoC, 2nd distinct owner | 17.9% [15.1-20.8] | 31.0% | 29.4 | 9.00% [7.35-10.42] |
+| PoC, 3rd distinct owner | 11.4% [8.9-13.8] | 19.8% | 15.1 | 13.70% [11.08-16.33] |
+| nuclei template | 15.6% [12.8-18.4] | 26.6% | 53.5 | 4.53% [3.74-5.31] |
+| Metasploit module | 4.4% [2.8-5.9] | 7.7% | 9.0 | 13.41% [10.24-16.83] |
+| EPSS >= 0.10 | 8.2% [6.1-10.6] | 14.6% | 443.4 | 0.44% [0.35-0.53] |
+| EPSS >= 0.50 | 4.2% [2.8-5.8] | 7.4% | 103.2 | 0.98% [0.70-1.30] |
+
+Matched POD restricts to fresh KEV CVEs that EPSS scored before listing.
+
+Held-out periods, current snapshot, fresh POD by listing year:
+
+| Signal | 2022-2023 | 2024 | 2025-2026 |
+|---|---|---|---|
+| PoC, any repo | 20.0% | 21.4% | 30.4% |
+| PoC, 2nd distinct owner | 11.3% | 12.5% | 16.7% |
+| EPSS >= 0.10 | 9.7% | 8.9% | 7.1% |
+
+Precision by signal year, current snapshot: PoC any repo 3.2% to 3.6%, PoC 2nd
+owner 9.9% to 12.6%, EPSS >= 0.10 0.15% to 0.81%.
+
+## Lead time, deployable rule, and blind spots
+
+Script: `rigor.py`, plus an inline split query. "2nd owner" is the second
+distinct GitHub owner with a non-fork PoC repo created on or after NVD
+publication, using every repo seen in the weekly history.
+
+Lead time for fresh KEV CVEs warned at least one day early:
+
+| Signal | n warned | Median lead | IQR | Share 7+ days early |
+|---|---|---|---|---|
+| PoC, 2nd owner | 115 | 8 days | 3-24 | 55.7% |
+| PoC, any repo | 188 | 11.5 days | 4-36 | 66.0% |
+| EPSS >= 0.10 | 53 | 13 days | 5-30 | 69.8% |
+
+Deployable rule: alert when the 2nd owner appears while the CVE is at most 90
+days old. The EPSS comparison applies the same age limit, without
+model-switch days.
+
+| Follow-up | 2nd owner alerts/month | Precision | EPSS >= 0.10 alerts/month | Precision |
+|---|---|---|---|---|
+| 90 days | 17.1 | 12.04% | 27.2 | 3.99% |
+| 180 days | 15.5 | 15.14% | 27.3 | 4.62% |
+| 365 days | 13.4 | 17.93% | 28.4 | 4.97% |
+
+With the same age limit, EPSS precision rises from 0.44% to about 4% to 5%.
+The 2nd-owner rule stays about 3.6x more precise at half the volume.
+
+Fresh POD by freshness cutoff:
+
+| CVE age at listing | n | 2nd owner | Any PoC | EPSS >= 0.10 |
+|---|---|---|---|---|
+| Up to 30 days | 534 | 13.7% | 23.4% | 4.7% |
+| Up to 90 days | 643 | 17.9% | 29.2% | 8.2% |
+| Up to 180 days | 721 | 20.5% | 31.9% | 10.7% |
+| Up to 365 days | 808 | 23.1% | 34.4% | 14.4% |
+
+Two kinds of fresh KEV entries. Vendor-disclosed zero-days are CVEs in the
+Project Zero sheet or flagged `Exploited:Yes` by MSRC.
+
+| Group | n | 2nd owner | Any PoC | EPSS >= 0.10 |
+|---|---|---|---|---|
+| Vendor-disclosed zero-days | 230 | 1.3% | 6.5% | 0.9% |
+| All other fresh KEV CVEs | 413 | 27.1% | 41.9% | 12.3% |
+
+Zero-days reach KEV the same day or the next day as the vendor flag, so no
+public signal leads them. For the other fresh KEV CVEs, public exploit code
+warns before listing in 41.9% of cases.
+
+Early warning (any PoC, nuclei, or Metasploit at least one day before listing)
+by attribute, fresh KEV CVEs:
+
+| Attribute | Value | n | Warned |
+|---|---|---|---|
+| Vendor | Microsoft | 119 | 10.9% |
+| Vendor | Apple | 45 | 2.2% |
+| Vendor | Google | 38 | 13.2% |
+| Vendor | Ivanti | 24 | 37.5% |
+| Vendor | Fortinet | 19 | 36.8% |
+| Vendor | Citrix | 15 | 40.0% |
+| Vendor | VMware | 13 | 46.2% |
+| Attack vector | Network | 492 | 38.4% |
+| Attack vector | Local | 140 | 10.0% |
+| CWE | CWE-416 use after free | 34 | 2.9% |
+| CWE | CWE-843 type confusion | 21 | 4.8% |
+| CWE | CWE-306 missing authentication | 24 | 54.2% |
+| CWE | CWE-502 deserialization | 25 | 48.0% |
+| Ransomware use | Known | 121 | 46.3% |
+| Ransomware use | Unknown | 522 | 28.5% |
+
+Edge and network appliances are not the blind spot. Public exploit code warns
+for them most often. The blind spot is memory-corruption zero-days in
+Apple, Microsoft, and Google products, which vendors disclose as exploited.
+
+## Public discussion as a signal
+
+Script: `hn_fetch.py` downloads every Hacker News story and comment matching
+"CVE" from the public Algolia API, 2021-04-14 to 2026-10-14. 2,009 days, 3,926
+CVE mentions, 2,202 distinct CVEs. Eight days hit the 1,000-result cap.
+`signals.py` loads the first mention per CVE as source `hn`.
+
+| Population | n | HN before listing | Same day | After | Median lead |
+|---|---|---|---|---|---|
+| Fresh KEV CVEs | 643 | 9.6% | 4.2% | 18.0% | 5 days |
+| Fresh, excluding vendor zero-days | 413 | 10.9% | 2.9% | 13.1% | 6 days |
+
+Deployable rule (first HN mention while the CVE is at most 90 days old): 16.0
+alerts per month at 8.93% precision.
+
+HN and the 2nd-owner PoC rule catch different CVEs. Of 643 fresh KEV CVEs,
+5.0% were caught by both, 12.9% by the PoC rule only, and 4.7% by HN only.
+
+Equal alert budget, CVEs at most 90 days old, 365-day follow-up:
+
+| Rule | Alerts/month | Precision | Fresh POD |
+|---|---|---|---|
+| 2nd-owner PoC or HN mention | 26.8 | 11.83% | 22.6% |
+| EPSS >= 0.10 | 28.4 | 4.97% | 8.2% |
+
+At the same alert volume, the two free public signals catch 2.8x as many fresh
+KEV CVEs before listing, at 2.4x the precision.
+
+## Ransomware use
+
+Source: `knownRansomwareCampaignUse` in the KEV catalog, and its edit history in
+`cisagov/kev-data`. That history starts 2025-01-27: 326 snapshots, one with
+unparseable JSON. Flips are saved to `data/ransomware_flips.json`.
+
+- 114 entries flipped from Unknown to Known between 2025-01-27 and
+  2026-10-15. Lag from KEV listing to the flip: median 352 days, IQR 29 to
+  1,040 days, maximum 1,771 days.
+- Of 494 entries added after 2025-01-27, 52 are Known today. 50 of those 52
+  flipped after listing, so the flag rarely exists when a CVE enters KEV.
+
+Ransomware share for KEV listings 2022-01-01 to 2024-12-31, backfill
+excluded. Recent listings are left out because the flag lags.
+
+| Group | n | Ransomware Known |
+|---|---|---|
+| PoC on GitHub before KEV listing | 265 | 35.5% |
+| No PoC before listing | 467 | 21.0% |
+| Vendor-disclosed zero-day | 244 | 15.2% |
+| Metasploit module exists today | 238 | 37.4% |
+
+The Metasploit row uses current module existence, which is hindsight. A PoC
+before listing raises the chance of later ransomware use by 1.7x. Vendor
+share: Microsoft 34% (n=186), Oracle 32% (22), Cisco 22% (18), Adobe 11%
+(35), Apache 11% (18), Apple 0% (54), Google 0% (29).
+
+## Exploitable bugs without product mappings
+
+Script: `nvd_enrich.py`. State of the NVD feeds downloaded 2026-10-15. "No
+CPE" means no CPE match in any configuration, so CPE-based asset matching
+cannot link the CVE to installed software.
+
+| CVEs published 2025-01-01 to 2026-09-30 | n | No CPE | No NIST CVSS | No CVSS from any source | Deferred, awaiting, or received |
+|---|---|---|---|---|---|
+| All | 124,810 | 46.7% | 75.7% | 5.6% | 43.8% |
+| Public PoC on GitHub | 4,304 | 41.5% | 78.1% | 0.8% | 40.8% |
+| nuclei template | 1,037 | 39.6% | 71.2% | 0.5% | 39.2% |
+| In KEV | 373 | 0.0% | 58.7% | 0.0% | 0.0% |
+
+- NIST enriches every KEV entry with CPEs. It does not do so for CVEs with
+  public exploit code: 41.5% of PoC'd CVEs from 2025 on have no CPE.
+- 335 CVEs published since 2025 have PoC repos from 2 or more owners and no
+  CPE today.
+- CNA scores fill most CVSS gaps. The visibility gap is CPE, not severity.
+- 55,911 CVEs published since 2024 carry status Deferred.
+
+## Score changes after later-deleted exploit repos
+
+Script: `fake_poc.py`, plus inline queries. A CVE is "deleted-only" when every
+PoC repo seen in the weekly history is gone from the current snapshot. Deleted
+is not always fake.
+
+- One account, Live-Hack-CVE, created placeholder repos for 1,477 CVEs in
+  2022. All were later deleted. EPSS rose 2x or more within 30 days for 4.7%
+  of 2022 deleted-only CVEs, close to the no-PoC control rate of 1.8%.
+- Outside that wave, EPSS reacted to deleted-only PoCs about as often as to
+  surviving ones. Share rising 2x or more within 30 days: 25.0% against 27.0%
+  in 2023 (n=72 deleted-only), and 13.6% against 14.3% in 2025 (n=118).
+- Deleted-only CVEs reached KEV within a year 0.3% of the time, against 3.5%
+  for CVEs with a surviving PoC.
+- The 2nd-owner rule resists bulk accounts. Excluding the 36 owners with 20
+  or more CVE repos in the trailing 30 days, a test that needs no hindsight,
+  gives fresh POD 16.5% and precision 18.73%, against 17.9% and 17.93% with
+  all owners.
+
+## Ranking skill through the 2026 surge
+
+Script: `calibration.py`. On the first day of each month, every scored CVE
+not yet in KEV, scored with that day's EPSS. Outcome: KEV listing in the next
+30 days.
+
+| Year | Average CVEs scored | KEV listings | Recall, top 1% | Recall, top 5% | Recall, EPSS >= 0.10 | Precision, EPSS >= 0.10 |
+|---|---|---|---|---|---|---|
+| 2023 | 205,180 | 97 | 14.4% | 27.8% | 27.8% | 0.020% |
+| 2024 | 246,013 | 89 | 13.5% | 33.7% | 34.8% | 0.023% |
+| 2025 | 285,286 | 139 | 15.1% | 29.5% | 35.3% | 0.022% |
+| 2026 | 333,041 | 126 | 11.1% | 31.7% | 34.9% | 0.025% |
+
+Ranking skill held steady while scored volume grew 62% from 2023 to 2026.
+Top-1% recall drifted from about 14% to 11%.
+
+## Validation of the likely-exploited metric
+
+Script: `lev.py`. LEV and LEV2 per NIST CSWP 41, computed from all scores on
+or before 2025-10-14.
+
+- LEV and LEV2 agree closely: sums of 85,035 and 83,152, and matching band
+  behavior.
+- Coverage of KEV entries listed by the cutoff: 95.4% at LEV >= 0.1, 85.1%
+  at 0.5, 72.9% at 0.9. Scores after listing count toward LEV, so the KEV
+  echo inflates coverage.
+- The sum of LEV implies about 85,000 exploited CVEs against 1,440 KEV
+  entries.
+
+CVEs not in KEV at the cutoff, by LEV band, share listed in KEV within the
+next year:
+
+| LEV band | n | Later in KEV |
+|---|---|---|
+| 0 to 0.01 | 51,290 | 0.035% |
+| 0.01 to 0.1 | 66,610 | 0.021% |
+| 0.1 to 0.5 | 132,015 | 0.005% |
+| 0.5 to 0.9 | 32,885 | 0.027% |
+| 0.9 to 0.99 | 9,646 | 0.062% |
+| 0.99 and up | 16,704 | 0.174% |
+
+LEV does not rank future KEV additions in order. The lowest band beats the
+middle bands, and the top band reaches 0.17%.
+
+## Exploitation labels from vulnrichment
+
+Source: `data/sources/ssvc_history.csv`, built from the cisagov/vulnrichment
+git history (12,588 commits, all 198,429 CVE files). Fresh KEV listings from
+2024-06-01, n=409.
+
+| Label | Before listing | Same day | Median lead |
+|---|---|---|---|
+| Exploitation: active | 1.0% | 80.7% | 2.5 days |
+| Exploitation: poc | 11.7% | 2.7% | 11.5 days |
+
+- "active" mirrors KEV. Only 2 CVEs carry it without a KEV entry.
+- As a deployable alert, "poc" on CVEs at most 90 days old fires about 879
+  times per month at 0.30% precision.
+- Same window: 2nd-owner PoC rule 19.8% POD, SSVC "poc" 11.7%, either 25.2%.
+
+## Predicting ransomware use at listing
+
+Script: `ransomware_model.py`. Logistic regression in numpy on features known
+on the KEV listing day. Train: listings 2022-2023 (n=546, 27.1% tagged).
+Test: listings 2024 (n=186, 23.7% tagged). Label: ransomware flag as of
+2026-10-15.
+
+- Test AUC 0.616 for the model, 0.557 for "PoC before listing" alone.
+- The model's top 20% of 2024 listings (n=38) were 34.2% tagged, 1.4x the
+  base rate, and held 29.5% of tagged entries.
+- Largest weights: consumer or mobile vendor -1.58, PoC before listing
+  +0.43, CVE age -0.29.
+- `data/sources/stopransomware.csv` lists 25 #StopRansomware advisories
+  (2022-06-30 to 2026-08-10) naming 48 CVEs. 11 advisories name no CVE. The 28
+  advisory CVEs among these listings sit at a median model percentile of 67%.
+  Build script: `stopransomware_build.py`.
+
+Listing-day public features predict ransomware use only weakly. The strongest
+single fact is the vendor: crews do not use consumer and mobile bugs.
+
+## Hour-level GitHub events
+
+Source: GH Archive through the public ClickHouse playground, built by
+`gharchive_build.py` into `data/sources/gharchive/`. The playground holds
+clean repository-creation events from 2023-01-13 to 2024-06-03 only, then a
+gap to about 2025-09, then a format change in 2025-11. Analysis uses the clean
+window. Check: the first CVE-2024-3400 repo appears at 2024-04-12 16:30:36 UTC.
+
+- PoC-in-GitHub creation dates match GitHub's own events: for 1,590 CVEs in
+  both, 96.3% have the PoC-in-GitHub date on or before the GitHub date and
+  97.1% are within one day. 197 of 1,787 CVEs with CVE-named repos never
+  appear in PoC-in-GitHub.
+- Hour-level ordering against KEV cannot be tested. Only 23 fresh KEV entries
+  in the window have a repo within 3 days of listing, and KEV publishes no
+  listing time.
+
+Engagement against authorship, CVEs at most 90 days old, fresh KEV listings
+2023-02-01 to 2024-06-03 (n=153). Star and fork counts use only events up to
+each day.
+
+| Rule | Fresh POD | Alerts/month | Precision, KEV within 365 days |
+|---|---|---|---|
+| PoC, 2nd distinct owner | 12.4% | 10.3 | 20.59% |
+| Stars plus forks >= 5 | 13.1% | 20.1 | 12.05% |
+| Stars plus forks >= 20 | 9.2% | 9.7 | 19.38% |
+| Stars plus forks >= 50 | 4.6% | 6.0 | 19.19% |
+| Stars plus forks >= 100 | 3.3% | 3.3 | 27.27% |
+
+At a matched volume of about 10 alerts per month, independent authorship
+matches or beats engagement.
+
+## Signals before observed attacks
+
+Script: `honeypot.py`. Ground truth: Shadowserver honeypot "exploited"
+sightings from CIRCL vulnerability-lookup, built by `circl_build.py` into
+`data/sources/circl_sightings.csv` (644,019 sightings, bulk dump plus API
+top-up to 2026-10-15). Honeypot coverage starts 2024-10-24. Honeypots see only
+network-reachable, mass-exploited bugs.
+
+- Shadowserver honeypots recorded exploitation of 982 CVEs. 689 of them are
+  not in KEV.
+- 205 CVEs published from 2024-11-01 have a honeypot sighting, so the first
+  sighting is the first observed attack. 69 of them are in KEV. Median time
+  from publication to first attack: 102 days.
+
+Which signal came first, for those 205 CVEs:
+
+| Signal | Before first attack | Same day | After | Never | Median lead |
+|---|---|---|---|---|---|
+| KEV listing | 21.5% | 1.0% | 11.2% | 66.3% | 29 days |
+| EPSS >= 0.10 | 49.8% | 0.5% | 21.5% | 28.3% | 72.5 days |
+| PoC, any repo | 43.4% | 2.4% | 4.9% | 49.3% | 85 days |
+| PoC, 2nd owner | 25.9% | 3.4% | 7.3% | 63.4% | 59 days |
+| nuclei template | 66.8% | 3.4% | 7.8% | 22.0% | 76 days |
+| Hacker News | 8.3% | 2.0% | 4.4% | 85.4% | 61 days |
+| Bluesky mention | 93.7% | 0.5% | 3.4% | 2.4% | 97.5 days |
+| Mastodon mention | 57.1% | 2.0% | 1.5% | 39.5% | 73 days |
+| Telegram mention | 73.7% | 2.4% | 2.9% | 21.0% | 98 days |
+| SSVC "poc" | 43.9% | 0.5% | 3.4% | 52.2% | 103.5 days |
+
+Precision for signals from 2024-11-01 to 2026-04-14 on CVEs at most 90 days
+old. Hit = KEV listing or honeypot attack within 180 days.
+
+| Signal | Alerts/month | Precision, KEV only | Precision, KEV or honeypot |
+|---|---|---|---|
+| nuclei template | 24.2 | 9.52% | 21.67% |
+| PoC, 2nd owner | 22.2 | 12.73% | 16.10% |
+| PoC, 2nd owner or nuclei | 40.8 | 9.45% | 16.78% |
+| EPSS >= 0.10 | 36.5 | 3.46% | 7.87% |
+| Hacker News | 18.0 | 6.07% | 7.35% |
+| PoC, any repo | 124.1 | 3.62% | 4.59% |
+| Bluesky mention | 1,925.1 | 0.52% | 0.70% |
+| SSVC "poc" | 1,024.0 | 0.17% | 0.37% |
+
+- Against real attacks, EPSS warns far more often (49.8%) than against KEV.
+  Mass exploitation is what EPSS models. Earlier "EPSS is late" results apply
+  to KEV listing, not to attacks.
+- A nuclei template is the strongest single public signal before attacks:
+  66.8% before the first attack, median 76 days, 21.67% precision at 24
+  alerts per month.
+- Bluesky and Telegram mention almost every CVE early. High recall, no
+  precision.
+
+Honeypot-exploited CVEs missing from KEV, by first CPE vendor: no CPE 81 of
+82, Apache 20 of 40, TOTOLINK 13 of 13, D-Link 13 of 26, Cisco 9 of 19, Citrix
+9 of 19, Wavlink 7 of 7, Atlassian 6 of 16, Oracle 6 of 14, Netgear 5 of 8.
+Consumer routers and CVEs without a CPE are the largest gaps.
+
+## Combined rules
+
+Combined rules did not help. Requiring EPSS >= 0.01 on the PoC day cut fresh
+POD to 3.4% and precision to 2.93%. Taking the earlier of PoC or EPSS >= 0.10
+gave 26.9% POD at 893 signals per month and 0.54% precision.
