@@ -107,8 +107,24 @@ ax.text(1.5, 5, "CISA lists it", fontsize=10)
 ax.set_xlabel("Days from KEV listing")
 ax.set_ylabel("% of these CVEs with EPSS at 0.10 or more")
 ax.set_ylim(0, 50)
-finish(fig, ax, "epss-catches-up.png", "EPSS's biggest move comes the day after CISA lists a bug",
+finish(fig, ax, "epss-catches-up.png", "KEV is an EPSS input, so a listing moves the score",
        "KEV CVEs listed within 90 days of publication, point-in-time daily scores. Source: export_viz.py")
+
+# ---- EPSS warns earlier the older the CVE
+# Copied from FINDINGS.md "Warning skill" (phase2.py, lead time at 0.10 by CVE age); rerun phase2.py and update both.
+AGE = [("Up to 90 days", 15.9, 12), ("90 days to 2 years", 38.3, 149), ("Over 2 years", 68.7, 356)]
+fig, ax = plt.subplots(figsize=(9, 4.6))
+ax.bar([a[0] for a in AGE], [a[1] for a in AGE], color=[RED, GREY, GREY], width=0.6)
+for i, (_, pod, lead) in enumerate(AGE):
+    ax.text(i, pod + 1.5, f"{pod:.0f}%", ha="center", fontsize=14, fontweight="bold")
+    ax.text(i, pod / 2, f"median lead\n{lead} days", ha="center", va="center", fontsize=10, color=BG)
+ax.set_xlabel("CVE age when CISA listed it")
+ax.set_yticks([])
+ax.spines["left"].set_visible(False)
+ax.set_ylim(0, 80)
+finish(fig, ax, "epss-by-age.png", "EPSS is strong on old bugs. New ones are the gap.",
+       "Share of KEV CVEs where EPSS reached 0.10 before listing, 2022-2026, point-in-time scores. "
+       "Source: phase2.py")
 
 # ---- Honeypots see what KEV misses
 gap = rows("kev_gap.csv")[:10][::-1]
