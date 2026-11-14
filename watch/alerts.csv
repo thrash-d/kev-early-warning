@@ -275,11 +275,13 @@ CVE-2026-112611,poc_or_hn,poc_2nd_owner,2026-11-08,2026-11-08,2026-10-26,,,pendi
 CVE-2026-123488,poc_or_hn,poc_2nd_owner,2026-11-08,2026-11-08,2026-11-06,,,pending
 CVE-2026-13684,poc_or_hn,poc_2nd_owner,2026-11-08,2026-11-08,2026-09-18,,,pending
 CVE-2026-19553,poc_or_hn,poc_2nd_owner,2026-11-08,2026-11-08,2026-09-30,,,pending
+CVE-2026-25262,poc_or_hn,poc_2nd_owner,2026-11-08,2026-11-14,2026-09-22,,,pending
 CVE-2026-112611,rule,poc_2nd_owner,2026-11-08,2026-11-08,2026-10-26,,,pending
 CVE-2026-116606,rule,nuclei,2026-11-08,2026-11-08,2026-11-02,2026-11-10,,yes
 CVE-2026-123488,rule,poc_2nd_owner,2026-11-08,2026-11-08,2026-11-06,,,pending
 CVE-2026-13684,rule,poc_2nd_owner,2026-11-08,2026-11-08,2026-09-18,,,pending
 CVE-2026-19553,rule,poc_2nd_owner,2026-11-08,2026-11-08,2026-09-30,,,pending
+CVE-2026-25262,rule,poc_2nd_owner,2026-11-08,2026-11-14,2026-09-22,,,pending
 CVE-2026-102268,poc_or_hn,poc_2nd_owner,2026-11-09,2026-11-09,2026-09-28,,,pending
 CVE-2026-102422,poc_or_hn,poc_2nd_owner,2026-11-09,2026-11-09,2026-09-29,,,pending
 CVE-2026-57845,poc_or_hn,poc_2nd_owner,2026-11-09,2026-11-09,2026-10-23,,,pending
@@ -332,3 +334,10 @@ CVE-2026-124027,rule,nuclei,2026-11-13,2026-11-13,2026-11-06,,,pending
 CVE-2026-6460,rule,poc_2nd_owner,2026-11-13,2026-11-13,2026-11-12,,,pending
 CVE-2026-64858,rule,nuclei,2026-11-13,2026-11-13,2026-11-11,,,pending
 CVE-2026-81648,rule,nuclei,2026-11-13,2026-11-13,2026-09-13,,,pending
+CVE-2026-81648,epss_0.02,epss_0.02,2026-11-14,2026-11-14,2026-09-13,,,pending
+CVE-2026-68982,poc_or_hn,poc_2nd_owner,2026-11-14,2026-11-14,2026-11-09,,,pending
+CVE-2026-76954,poc_or_hn,poc_2nd_owner,2026-11-14,2026-11-14,2026-11-12,,,pending
+CVE-2026-96349,poc_or_hn,poc_2nd_owner,2026-11-14,2026-11-14,2026-09-30,,,pending
+CVE-2026-68982,rule,poc_2nd_owner,2026-11-14,2026-11-14,2026-11-09,,,pending
+CVE-2026-76954,rule,poc_2nd_owner,2026-11-14,2026-11-14,2026-11-12,,,pending
+CVE-2026-96349,rule,poc_2nd_owner,2026-11-14,2026-11-14,2026-09-30,,,pending
