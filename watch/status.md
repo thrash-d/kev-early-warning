@@ -1,17 +1,17 @@
 # Live watch status
 
-Last run 2026-11-28. Started 2026-10-16; alerts count through 2027-01-13, final scoring 2027-07-12.
-EPSS through 2026-11-28 (v2026.06.15). Rule, arms and baselines are in `FINDINGS.md` under "Live watch". `early_watch.py` writes this file.
+Last run 2026-11-29. Started 2026-10-16; alerts count through 2027-01-13, final scoring 2027-07-12.
+EPSS through 2026-11-29 (v2026.06.15). Rule, arms and baselines are in `FINDINGS.md` under "Live watch". `early_watch.py` writes this file.
 
 | Arm | Alerts | Per month | Hits so far, KEV | Hits so far, KEV or honeypot | Matured | Precision, matured | Study: per month, precision |
 |---|---|---|---|---|---|---|---|
-| rule | 320 | 221.4 | 6 | 6 | 6 | 100.0% [61.0%-100.0%] | 40.8, 16.8% |
-| poc_or_hn | 239 | 165.3 | 8 | 8 | 8 | 100.0% [67.6%-100.0%] | 36.0, 11.2% |
-| epss | 13 | 9.0 | 0 | 0 | 0 | n/a | 32.0, 7.5% |
-| epss_0.05 | 25 | 17.3 | 2 | 2 | 2 | 100.0% [34.2%-100.0%] | n/a |
-| epss_0.03 | 57 | 39.4 | 3 | 3 | 3 | 100.0% [43.8%-100.0%] | n/a |
-| epss_0.02 | 102 | 70.6 | 3 | 3 | 3 | 100.0% [43.8%-100.0%] | n/a |
-| rule, CVSS 7+ not XSS | 246 | 170.2 | 5 | 5 | 5 | 100.0% [56.6%-100.0%] | 30.1, 20.3% |
+| rule | 320 | 216.5 | 6 | 6 | 6 | 100.0% [61.0%-100.0%] | 40.8, 16.8% |
+| poc_or_hn | 239 | 161.7 | 8 | 8 | 8 | 100.0% [67.6%-100.0%] | 36.0, 11.2% |
+| epss | 13 | 8.8 | 0 | 0 | 0 | n/a | 32.0, 7.5% |
+| epss_0.05 | 25 | 16.9 | 2 | 2 | 2 | 100.0% [34.2%-100.0%] | n/a |
+| epss_0.03 | 57 | 38.6 | 3 | 3 | 3 | 100.0% [43.8%-100.0%] | n/a |
+| epss_0.02 | 102 | 69.0 | 3 | 3 | 3 | 100.0% [43.8%-100.0%] | n/a |
+| rule, CVSS 7+ not XSS | 246 | 166.4 | 5 | 5 | 5 | 100.0% [56.6%-100.0%] | 30.1, 20.3% |
 
 EPSS arm closest in volume so far: epss_0.02 for rule, epss_0.02 for poc_or_hn. The verdict compares each with whichever EPSS arm is closest to it at the end of the run.
 
