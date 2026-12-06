@@ -14,13 +14,19 @@ concurrency: live-watch
 
 jobs:
   run:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, windows]
+    defaults:
+      run:
+        shell: bash --noprofile --norc -e {0}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
+      # setup-python needs admin rights on a self-hosted Windows runner; use the machine's Python in a venv.
+      - name: Python venv
+        shell: pwsh
+        run: |
+          python -m venv "$env:RUNNER_TEMP\venv"
+          "$env:RUNNER_TEMP\venv\Scripts" >> $env:GITHUB_PATH
       - run: pip install duckdb==1.5.6
       # Only the current PoC-in-GitHub tree is needed; repos seen before are in watch/state/poc_seen.csv.
       # nuclei dates come from commit history, which needs commits and trees but no file contents.
