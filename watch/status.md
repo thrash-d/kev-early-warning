@@ -1,12 +1,12 @@
 # Live watch status
 
 Last run 2026-12-06. Started 2026-10-16; alerts count through 2027-01-13, final scoring 2027-07-12.
-EPSS through 2026-12-05 (v2026.06.15). Rule, arms and baselines are in `FINDINGS.md` under "Live watch". `early_watch.py` writes this file.
+EPSS through 2026-12-06 (v2026.06.15). Rule, arms and baselines are in `FINDINGS.md` under "Live watch". `early_watch.py` writes this file.
 
 | Arm | Alerts | Per month | Hits so far, KEV | Hits so far, KEV or honeypot | Matured | Precision, matured | Study: per month, precision |
 |---|---|---|---|---|---|---|---|
 | rule | 363 | 212.5 | 7 | 7 | 7 | 100.0% [64.6%-100.0%] | 40.8, 16.8% |
-| poc_or_hn | 259 | 151.6 | 8 | 8 | 8 | 100.0% [67.6%-100.0%] | 36.0, 11.2% |
+| poc_or_hn | 265 | 155.1 | 8 | 8 | 8 | 100.0% [67.6%-100.0%] | 36.0, 11.2% |
 | epss | 14 | 8.2 | 0 | 0 | 0 | n/a | 32.0, 7.5% |
 | epss_0.05 | 31 | 18.1 | 2 | 2 | 2 | 100.0% [34.2%-100.0%] | n/a |
 | epss_0.03 | 79 | 46.2 | 3 | 3 | 3 | 100.0% [43.8%-100.0%] | n/a |
@@ -21,6 +21,12 @@ Recent alerts:
 
 | CVE | Arm | Trigger | Signal | Published | KEV | Honeypot |
 |---|---|---|---|---|---|---|
+| CVE-2026-102782 | poc_or_hn | poc_2nd_owner | 2026-12-06 | 2026-10-07 |  |  |
+| CVE-2026-103956 | poc_or_hn | poc_2nd_owner | 2026-12-06 | 2026-10-02 |  |  |
+| CVE-2026-104736 | poc_or_hn | poc_2nd_owner | 2026-12-06 | 2026-10-17 |  |  |
+| CVE-2026-112866 | poc_or_hn | poc_2nd_owner | 2026-12-06 | 2026-10-24 |  |  |
+| CVE-2026-123751 | poc_or_hn | poc_2nd_owner | 2026-12-06 | 2026-11-09 |  |  |
+| CVE-2026-123807 | poc_or_hn | poc_2nd_owner | 2026-12-06 | 2026-11-09 |  |  |
 | CVE-2026-99235 | poc_or_hn | poc_2nd_owner | 2026-12-06 | 2026-11-02 |  |  |
 | CVE-2026-99235 | rule | poc_2nd_owner | 2026-12-06 | 2026-11-02 |  |  |
 | CVE-2026-106023 | epss | epss_0.10 | 2026-12-05 | 2026-11-11 |  |  |
@@ -55,9 +61,3 @@ Recent alerts:
 | CVE-2026-126997 | rule | nuclei | 2026-12-03 | 2026-11-12 |  |  |
 | CVE-2026-137330 | rule | poc_2nd_owner | 2026-12-03 | 2026-12-02 |  |  |
 | CVE-2026-15090 | rule | nuclei | 2026-12-03 | 2026-10-15 |  |  |
-| CVE-2026-100885 | epss_0.02 | epss_0.02 | 2026-12-02 | 2026-09-27 |  |  |
-| CVE-2026-118898 | epss_0.02 | epss_0.02 | 2026-12-02 | 2026-11-25 |  |  |
-| CVE-2026-130841 | epss_0.02 | epss_0.02 | 2026-12-02 | 2026-11-17 |  |  |
-| CVE-2026-133637 | epss_0.02 | epss_0.02 | 2026-12-02 | 2026-11-30 |  |  |
-| CVE-2026-133973 | epss_0.02 | epss_0.02 | 2026-12-02 | 2026-11-25 |  |  |
-| CVE-2026-134401 | epss_0.02 | epss_0.02 | 2026-12-02 | 2026-11-24 |  |  |
