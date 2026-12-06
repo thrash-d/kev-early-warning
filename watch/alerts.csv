@@ -886,5 +886,11 @@ CVE-2026-126752,epss_0.03,epss_0.03,2026-12-05,2026-12-05,2026-11-18,,,pending
 CVE-2026-135273,epss_0.03,epss_0.03,2026-12-05,2026-12-05,2026-12-02,,,pending
 CVE-2026-125615,poc_or_hn,poc_2nd_owner,2026-12-05,2026-12-05,2026-12-01,,,pending
 CVE-2026-125615,rule,poc_2nd_owner,2026-12-05,2026-12-05,2026-12-01,,,pending
+CVE-2026-102782,poc_or_hn,poc_2nd_owner,2026-12-06,2026-12-06,2026-10-07,,,pending
+CVE-2026-103956,poc_or_hn,poc_2nd_owner,2026-12-06,2026-12-06,2026-10-02,,,pending
+CVE-2026-104736,poc_or_hn,poc_2nd_owner,2026-12-06,2026-12-06,2026-10-17,,,pending
+CVE-2026-112866,poc_or_hn,poc_2nd_owner,2026-12-06,2026-12-06,2026-10-24,,,pending
+CVE-2026-123751,poc_or_hn,poc_2nd_owner,2026-12-06,2026-12-06,2026-11-09,,,pending
+CVE-2026-123807,poc_or_hn,poc_2nd_owner,2026-12-06,2026-12-06,2026-11-09,,,pending
 CVE-2026-99235,poc_or_hn,poc_2nd_owner,2026-12-06,2026-12-06,2026-11-02,,,pending
 CVE-2026-99235,rule,poc_2nd_owner,2026-12-06,2026-12-06,2026-11-02,,,pending
