@@ -1,7 +1,7 @@
 # Draft email to the FIRST EPSS SIG
 
 Not sent. To: epss-chairs@first.org (the contact the EPSS FAQ gives). Attach
-or link `drafts/post.md` once it's in shape to share.
+or link `archive/drafts/post.md` once it's in shape to share.
 
 [AUTHOR: send from which address? It decides whether this goes out as
 Thrash'd.]

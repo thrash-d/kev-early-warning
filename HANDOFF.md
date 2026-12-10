@@ -46,7 +46,7 @@ attack that Shadowserver honeypots observed.
 | `watch/` | Live watch alert ledger and status, written by `early_watch.py` |
 | `watch/state/` | Live watch working state, committed by the workflow |
 | `data/watch/` | Live watch download cache, not in git |
-| `drafts/` | Unsent post and emails |
+| `archive/drafts/` | Old unsent post and emails, archived 2026-12-10 (K: old) |
 | Dashboard | https://claude.ai/artifact/MPJFym8rwVFX1FhmvBds9c (private until shared). `export_viz.py` writes its data to `viz/`; `viz/index.html` is the page |
 
 The `data` folder is about 14 GB. The C: drive had about 22 GB free when the
@@ -102,7 +102,7 @@ from the repo root with the venv from `requirements.txt`. Each one reads
    `hn_eval.py`, `ssvc_eval.py`, `epss_v5.py` and `vendor_rule.py`.
 1. `ransomware_lag.py`, `ransomware_model.py`, `gh_engagement.py` (tables
    `gh_repos` and `gh_daily`), `export_viz.py`, then `post_charts.py` for the post's
-   charts in `drafts/img/`.
+   charts in `archive/drafts/img/`.
 
 A recurring bug: `avg(condition)` in DuckDB skips rows where the condition is
 NULL, which happens on a LEFT JOIN with no match. Wrap every such condition in
@@ -296,9 +296,9 @@ rewritten daily and grows until July, so repo history grows with it.
 
 1. Check `watch/status.md` now and then against the baselines in
    `FINDINGS.md`. The workflow keeps it current.
-1. The emails in `drafts/` will not be sent, so the questions they ask in
+1. The emails in `archive/drafts/` will not be sent, so the questions they ask in
    the open problems above stay unanswered unless the data answers them.
-1. Finish `drafts/post.md` after the 90-day run. The placeholders marked
+1. Finish `archive/drafts/post.md` after the 90-day run. The placeholders marked
    TODO take the live-watch numbers. It leads with the KEV gap and the
    alert-budget comparison, not honeypot lead times.
 1. Optional extras: Bluesky timing beyond CIRCL, ransomware.live victim

@@ -1,4 +1,4 @@
-"""Charts for drafts/post.md, written to drafts/img/. Reads viz/*.csv and, for the timelines, data/kev.duckdb.
+"""Charts for archive/drafts/post.md, written to archive/drafts/img/. Reads viz/*.csv and, for the timelines, data/kev.duckdb.
 
 Run after export_viz.py and vendor_rule.py.
 """
@@ -12,7 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 BG, RED, GREY, FG, DIM = "#141414", "#E84430", "#8a8a8a", "#f2f2f2", "#444444"
-OUT = Path("drafts/img")
+OUT = Path("archive/drafts/img")
 OUT.mkdir(parents=True, exist_ok=True)
 plt.rcParams.update({"font.size": 11, "text.color": FG, "axes.labelcolor": FG, "xtick.color": FG,
                      "ytick.color": FG, "axes.edgecolor": DIM, "figure.facecolor": BG, "axes.facecolor": BG})

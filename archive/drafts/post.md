@@ -1,7 +1,7 @@
 # Two free signals that flag exploited bugs before CISA does
 
 Draft. Numbers come from `FINDINGS.md` as of 2026-10-16. Charts are in
-`drafts/img/`, drawn by `post_charts.py`. Lines marked AUTHOR need a real
+`archive/drafts/img/`, drawn by `post_charts.py`. Lines marked AUTHOR need a real
 detail. Update the live-test section when results land in January.
 
 ---

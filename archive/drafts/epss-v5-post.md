@@ -1,7 +1,7 @@
 # EPSS v5 quietly stopped crossing your 0.10 line
 
 Draft for Medium. Numbers from `epss_v5.py` as of 2026-10-16. Chart:
-`drafts/img/epss-v5.png`. Lines marked AUTHOR need a real detail.
+`archive/drafts/img/epss-v5.png`. Lines marked AUTHOR need a real detail.
 
 ---
 

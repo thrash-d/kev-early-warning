@@ -84,7 +84,7 @@ for t in (0.10, 0.05, 0.03, 0.02):
             GROUP BY 1)
         GROUP BY 1 ORDER BY 1"""))
 
-# Chart for drafts/epss-v5-post.md, in the Thrash'd palette.
+# Chart for archive/drafts/epss-v5-post.md, in the Thrash'd palette.
 import matplotlib
 
 matplotlib.use("Agg")
@@ -102,4 +102,4 @@ plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
 for side in ax.spines.values():
     side.set_color("#444444")
 fig.tight_layout()
-fig.savefig("drafts/img/epss-v5.png", dpi=150)
+fig.savefig("archive/drafts/img/epss-v5.png", dpi=150)
