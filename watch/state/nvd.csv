@@ -73595,7 +73595,32 @@ CVE-2026-143200,2026-12-03,,,,,
 CVE-2026-143201,2026-12-03,,,7.4,,
 CVE-2026-143202,2026-12-03,,,,,
 CVE-2026-143203,2026-12-03,,,7.8,,
-CVE-2026-143204,2026-12-03,,,7.8,,
+CVE-2026-143204,2026-12-03,,,7.8,,"In the Linux kernel, the following vulnerability has been resolved:
+
+tcp: Do not allow buggy transitions between ehash and lhash2.
+
+The following state transitions have long been a playground for
+syzbot, and recently AI joined in, reporting a lot more bugs.
+
+  * listen() + shutdown() + connect()
+  * connect() + connect(AF_UNSPEC) + listen()
+
+All the fix attempts would add more code to the fast path, which
+is not worth it.
+
+Instead of playing whack-a-mole with these edge-case bugs,
+let's disallow these transitions.
+
+Note that unhashed_state is placed in the 4-byte hole after
+icsk_pmtu_cookie.
+
+  $ pahole -C inet_connection_sock vmlinux
+  struct inet_connection_sock {
+  ...
+	__u32                      icsk_pmtu_cookie;     /*  1208     4 */
+	unsigned char              unhashed_state;       /*  1212     1 */
+
+	/* XXX 3 bytes hole, try to pack */"
 CVE-2026-143205,2026-12-03,,,7.4,,
 CVE-2026-143206,2026-12-03,,,,,
 CVE-2026-143207,2026-12-03,,,,,
@@ -76271,7 +76296,7 @@ CVE-2026-146599,2026-12-07,,,4.3,CWE-770,
 CVE-2026-146600,2026-12-07,,,5.3,CWE-770,
 CVE-2026-146601,2026-12-07,,,8.1,CWE-59,
 CVE-2026-146602,2026-12-07,,,7.5,CWE-22,
-CVE-2026-146603,2026-12-07,,,8.2,CWE-287,
+CVE-2026-146603,2026-12-07,,,8.2,CWE-287,CRMEB 4.4.2 through 6.0.0 contains an authentication bypass in the customer service login that only verifies passwords when the submitted value is truthy. Attackers can submit the password string 0 with any existing account name like the default 13000000000 to obtain a kefu token and manipulate orders.
 CVE-2026-146604,2026-12-07,,,7.5,CWE-89,
 CVE-2026-146605,2026-12-07,,,5.3,CWE-200,
 CVE-2026-146606,2026-12-07,,,5.3,CWE-200,
@@ -76302,7 +76327,7 @@ CVE-2026-146663,2026-12-07,,,7.8,CWE-502,
 CVE-2026-146666,2026-12-07,,,8.8,CWE-22,
 CVE-2026-15934,2026-12-07,,,,,
 CVE-2026-95650,2026-12-07,,,,CWE-353,
-CVE-2026-132192,2026-12-07,,,,,
+CVE-2026-132192,2026-12-07,,,,,"In Adtran's SmartOS (from version 10.8.4.1 to 26.6.10.1), multiple JSON-RPC methods for the admin panel that take user-supplied parameters are vulnerable to OS command injection, allowing attackers with access to the admin, support or ISP subscriber accounts to run arbitrary commands as root. The root cause of this vulnerability is user-supplied parameters being passed to the juci.shell() helper function, which relies on a regex denylist to escape shell metacharacters."
 CVE-2026-145373,2026-12-07,,,,CWE-918,
 CVE-2026-145476,2026-12-07,,,,CWE-94,
 CVE-2026-145477,2026-12-07,,,,CWE-79,
@@ -78258,7 +78283,9 @@ CVE-2026-135351,2026-12-08,,,7.5,CWE-416,
 CVE-2026-135352,2026-12-08,,,9.8,CWE-416,
 CVE-2026-135353,2026-12-08,,,9.8,CWE-787,
 CVE-2026-135354,2026-12-08,,,8.8,CWE-416,
-CVE-2026-136270,2026-12-08,,,7.8,CWE-184,
+CVE-2026-136270,2026-12-08,,,7.8,CWE-184,"The OUTPUT_CHARSET environment variable is not sanitized and is passed to AT_SECURE programs in the GNU C Library versions from 2.2 to 2.44, which may allow an attacker to pass a crafted value for the environment variable, resulting in a privilege escalation.
+
+The attacker must have access to influence the environment on the target system to exploit this, and must also have access to execute standard setuid programs on that system."
 CVE-2026-136557,2026-12-08,,,7.0,CWE-122,
 CVE-2026-136558,2026-12-08,,,9.9,CWE-863,
 CVE-2026-136561,2026-12-08,,,9.8,CWE-122,
@@ -78612,7 +78639,7 @@ CVE-2026-95967,2026-12-08,,,7.0,CWE-416,
 CVE-2026-96170,2026-12-08,,,7.0,CWE-122,
 CVE-2026-96221,2026-12-08,,,7.0,CWE-416,
 CVE-2026-96240,2026-12-08,,,9.9,CWE-863,
-CVE-2026-110796,2026-12-08,,,,CWE-287,
+CVE-2026-110796,2026-12-08,,,,CWE-287,"ZITADEL is an open source identity management platform. From 3.0.0 until 3.4.14 and 4.16.2, ZITADEL Login V1 and Login V2 accept authenticator enrollment on an identify-only session after a login name is submitted but before a password or other primary factor is verified. The affected passkey and other authenticator enrollment paths, including legacy Login V1 passwordless setup, can attach an attacker-controlled authenticator to a victim account, allowing an unauthenticated attacker who knows the victim login name to complete login without the victim password, existing passkey, second factor, or interaction. Legitimate enrollment through emailed initialization or registration codes remains unaffected. This issue is fixed in versions 3.4.14 and 4.16.2."
 CVE-2026-113777,2026-12-08,,,7.3,CWE-1321,
 CVE-2026-115581,2026-12-08,,,7.5,CWE-122,
 CVE-2026-115583,2026-12-08,,,4.7,CWE-79,
@@ -79664,7 +79691,7 @@ CVE-2026-148124,2026-12-09,google,chrome,8.8,CWE-416,
 CVE-2026-148125,2026-12-09,google,chrome,7.5,CWE-367,
 CVE-2026-148127,2026-12-09,,,8.1,CWE-22,
 CVE-2026-148139,2026-12-09,,,4.3,CWE-451,
-CVE-2026-148140,2026-12-09,,,8.8,CWE-78,
+CVE-2026-148140,2026-12-09,,,8.8,CWE-78,The HiPKI Local Sign Server of HiCOS PKI Smart Card developed by Chunghwa Telecom has an OS Command Injection vulnerability. Unauthenticated remote attackers can lure victims into visiting a malicious webpage to inject arbitrary OS commands and execute them on the victim's machine with the privileges of the logged-in user.
 CVE-2026-34868,2026-12-09,,,6.7,CWE-280,
 CVE-2026-93837,2026-12-09,,,8.7,CWE-79,
 CVE-2026-95678,2026-12-09,,,7.2,CWE-79,
@@ -80349,7 +80376,7 @@ CVE-2026-133995,2026-12-09,,,9.8,CWE-94,
 CVE-2026-135063,2026-12-09,,,4.3,CWE-472,
 CVE-2026-137112,2026-12-09,,,6.5,CWE-770,
 CVE-2026-137811,2026-12-09,,,4.3,CWE-1287,
-CVE-2026-142383,2026-12-09,,,9.8,CWE-22,
+CVE-2026-142383,2026-12-09,,,9.8,CWE-22,"An improper limitation of a pathname to a restricted directory ('path traversal') vulnerability in Fortinet FortiWeb 8.0.2 through 8.0.5, FortiWeb 7.6.5 through 7.6.9, FortiWeb 7.4.10 through 7.4.12, FortiWeb 7.2.12 may allow a remote unauthenticated attacker to bypass the authentication and execute any requests as an administrator."
 CVE-2026-142385,2026-12-09,,,7.5,CWE-1050,
 CVE-2026-142386,2026-12-09,,,8.3,CWE-284,
 CVE-2026-142387,2026-12-09,,,5.3,CWE-284,
@@ -80485,7 +80512,7 @@ CVE-2026-149209,2026-12-10,,,7.5,CWE-306,
 CVE-2026-149210,2026-12-10,,,7.1,CWE-862,
 CVE-2026-149211,2026-12-10,,,7.5,CWE-306,
 CVE-2026-149212,2026-12-10,,,8.1,CWE-942,
-CVE-2026-149213,2026-12-10,,,8.1,CWE-93,
+CVE-2026-149213,2026-12-10,,,8.1,CWE-93,"Webmin before 2.680 and Usermin before 2.580 contain a CRLF injection vulnerability in validate_external_user in miniserv-lib.pl that allows unauthenticated remote attackers to log in as other users. Attackers can send HTTP Basic passwords containing newlines to desynchronize the shared extauth helper socket, then claim a queued OK reply as root to execute commands."
 CVE-2026-149214,2026-12-10,,,3.3,CWE-693,
 CVE-2026-149215,2026-12-10,,,7.5,CWE-789,
 CVE-2026-149218,2026-12-10,,,5.9,CWE-326,
@@ -80499,7 +80526,7 @@ CVE-2026-149219,2026-12-10,,,7.5,CWE-476,
 CVE-2026-149220,2026-12-10,,,6.5,CWE-863,
 CVE-2026-149221,2026-12-10,,,4.8,CWE-294,
 CVE-2026-122040,2026-12-10,,,5.4,CWE-79,
-CVE-2026-122155,2026-12-10,,,,CWE-184,
+CVE-2026-122155,2026-12-10,,,,CWE-184,"A credential exposure vulnerability in the OpenStack config drive data source in Canonical cloud-init before 26.2.1 allows any local user to read the instance administrator password and gain root privileges where that password is in use, via a world-readable instance data file."
 CVE-2026-125316,2026-12-10,,,7.5,CWE-287,
 CVE-2026-126782,2026-12-10,,,5.4,CWE-79,
 CVE-2026-128108,2026-12-10,,,5.3,CWE-89,
@@ -80521,7 +80548,8 @@ CVE-2026-110708,2026-12-10,,,5.4,CWE-79,
 CVE-2026-11953,2026-12-10,,,,CWE-78,
 CVE-2026-11955,2026-12-10,,,,CWE-78,
 CVE-2026-129326,2026-12-10,,,6.4,CWE-79,
-CVE-2026-12368,2026-12-10,,,,CWE-78,
+CVE-2026-12368,2026-12-10,,,,CWE-78,"A command injection vulnerability exists in the Print Provider component due to improper neutralization of special characters when constructing shell commands. Specifically, when handling file copying operations, the application improperly sanitizes file paths before passing them to the system() function. An attacker who can influence the filenames processed by the system can bypass the inadequate escaping mechanism to execute arbitrary operating system commands.
+A successful exploitation could allow an attacker to execute arbitrary commands with the privileges of the application process, potentially leading to unauthorized access, data compromise, or system instability."
 CVE-2026-12369,2026-12-10,,,,CWE-78,
 CVE-2026-131840,2026-12-10,,,9.1,CWE-862,
 CVE-2026-132182,2026-12-10,,,5.4,CWE-79,
