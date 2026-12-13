@@ -834,3 +834,17 @@ daily first crossings from 2026-07-08 to 2026-10-15 in
 at every threshold, 2026-08-24 at 0.10 and 0.05, and 2026-09-24 at
 0.03 and 0.02. `watch/status.md` also names the EPSS arm closest to
 `poc_or_hn`.
+
+### Display fix, 2026-12-13
+
+This changes how `watch/status.md` prints one column and nothing else. The
+alerts, hits, outcome and pass condition stay as written above.
+
+The "Matured" column used to count every alert with a known result, and a
+hit is known the day it lands. So it counted only the early hits, and
+"Precision, matured" showed 100% for every arm. An alert now counts as
+matured only once its 180-day follow-up has passed, the same cut the
+scoring uses before it calls an alert a miss. A hit that lands sooner stays
+in "Hits so far". The first alerts, signaled on 2026-10-16, mature after
+their follow-up ends on 2027-04-14. Until then the column shows 0 and the
+precision shows "n/a".

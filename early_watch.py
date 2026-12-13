@@ -342,7 +342,9 @@ def status(alerts, today, epss_day, epss_model, nvd):
     for arm, rows in arms.items():
         kev_hits = sum(a["hit_kev"] for a in rows)
         hits = sum(a["hit"] == "yes" for a in rows)
-        matured = [a for a in rows if a["hit"] != "pending"]
+        # Matured means the full follow-up has passed, the same cut score() uses for "no". An early
+        # hit stays in "Hits so far" until then, or precision would divide hits by hits.
+        matured = [a for a in rows if today > date.fromisoformat(a["signal_date"]) + timedelta(days=FOLLOW_UP)]
         prec = "n/a"
         if matured:
             k = sum(a["hit"] == "yes" for a in matured)
