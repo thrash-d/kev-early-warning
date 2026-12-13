@@ -44,6 +44,8 @@ signals["2nd owner or HN"] = f"""(SELECT cve, min(fs) AS fs FROM (SELECT * FROM 
                                  SELECT * FROM {signals['Hacker News']}) GROUP BY cve)"""
 signals["EPSS 0.10 no switch"] = """(SELECT cve, c010 AS fs FROM cve_cross WHERE c010 > first_seen
                                     AND c010 NOT IN (DATE '2025-03-17', DATE '2026-06-15'))"""
+signals["nuclei or any PoC"] = f"""(SELECT cve, min(fs) AS fs FROM (SELECT * FROM {signals['nuclei template']} UNION ALL
+                                   SELECT * FROM {signals['PoC any repo']}) GROUP BY cve)"""
 
 n_att = q("SELECT count(*), median(attack_day - published) FROM attacked")[0]
 print(f"CVEs published since {PUB_START} with honeypot exploitation: {n_att[0]} | median days publication -> first attack: {n_att[1]}")
@@ -57,12 +59,16 @@ for name, src in signals.items():
                      median(a.attack_day - s.fs) FILTER (s.fs < a.attack_day)
               FROM attacked a LEFT JOIN {src} s USING (cve)""")[0]
     print(f"   {name:15} | {r[0]:13.1%} | {r[1]:8.1%} | {r[2]:5.1%} | {r[3]:5.1%} | {r[4]}")
+any_sig = " UNION ALL ".join(f"SELECT * FROM {src}" for src in signals.values())
+r = q(f"""SELECT avg((NOT EXISTS (SELECT 1 FROM ({any_sig}) s WHERE s.cve = a.cve AND s.fs < a.attack_day))::INT)
+          FROM attacked a""")[0][0]
+print(f"   no listed signal before the first sighting: {r:.1%}")
 
 print("\n== Precision when the outcome is 'KEV or honeypot-exploited within 180 days'")
 print(f"   signals from {PUB_START} to 2026-04-14, CVE at most 90 days old at signal time, not yet KEV-listed or attacked")
 months = q(f"SELECT (DATE '2026-04-14' - DATE '{PUB_START}') / 30.44")[0][0]
 for name in ("nuclei template", "PoC any repo", "PoC 2nd owner", "EPSS >= 0.10", "Hacker News", "Bluesky seen", "SSVC poc",
-             "2nd owner or HN", "EPSS 0.10 no switch"):
+             "2nd owner or HN", "EPSS 0.10 no switch", "nuclei or any PoC"):
     n, kev_hit, any_hit = q(f"""
         WITH s AS (SELECT * FROM {signals[name]}),
              outcome AS (SELECT cve, min(d) AS d FROM (SELECT cve, date_added AS d FROM kev UNION ALL
@@ -75,8 +81,12 @@ for name in ("nuclei template", "PoC any repo", "PoC 2nd owner", "EPSS >= 0.10",
           AND (o.d IS NULL OR o.d > s.fs)""")[0]
     print(f"   {name:15} | {n / months:6.1f}/mo | precision KEV only {kev_hit / n:6.2%} | KEV or honeypot {any_hit / n:6.2%}")
 
+tot, notkev = q("""WITH h AS (SELECT DISTINCT upper(trim(cve)) AS cve FROM circl
+                                 WHERE type = 'exploited' AND source_family = 'shadowserver_honeypot')
+                   SELECT count(*), count(*) FILTER (cve NOT IN (SELECT cve FROM kev)) FROM h""")[0]
+print(f"\n== Honeypot-exploited CVEs (any publication date): {tot}, not in KEV: {notkev}")
 print("\n== Honeypot-exploited CVEs (any publication date) not in KEV, by vendor of first CPE")
 for r in q("""WITH h AS (SELECT DISTINCT cve FROM circl WHERE type = 'exploited' AND source_family = 'shadowserver_honeypot')
               SELECT coalesce(n.cpe_vendor, '(no CPE)'), count(*) FILTER (h.cve NOT IN (SELECT cve FROM kev)), count(*)
-              FROM h JOIN nvd n USING (cve) GROUP BY 1 ORDER BY 2 DESC LIMIT 10"""):
+              FROM h JOIN nvd n USING (cve) GROUP BY 1 ORDER BY 2 DESC, 3 DESC, 1 LIMIT 10"""):
     print(f"   {r[0]:24} not in KEV {r[1]:4} of {r[2]}")

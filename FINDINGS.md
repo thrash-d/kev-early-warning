@@ -516,6 +516,7 @@ Which signal came first, for those 205 CVEs:
 | Mastodon mention | 59.0% | 0.5% | 1.0% | 39.5% | 70 days |
 | Telegram mention | 76.1% | 0.0% | 2.9% | 21.0% | 90.5 days |
 | SSVC "poc" | 44.4% | 0.5% | 2.9% | 52.2% | 102 days |
+| nuclei or any PoC | 79.0% | 1.0% | 3.4% | 16.6% | 88.5 days |
 
 Precision for signals from 2024-11-01 to 2026-04-14 on CVEs at most 90 days
 old. Hit = KEV listing or honeypot attack within 180 days.
@@ -530,6 +531,7 @@ old. Hit = KEV listing or honeypot attack within 180 days.
 | PoC, any repo | 124.2 | 3.71% | 4.68% |
 | Bluesky mention | 1,922.0 | 0.51% | 0.69% |
 | SSVC "poc" | 1,024.0 | 0.17% | 0.37% |
+| nuclei or any PoC | 138.0 | 3.75% | 6.01% |
 
 - Read the timing columns as "before the first tagged sighting", not before
   the first attack. See the next section.

@@ -156,8 +156,8 @@ published since 2024-11-01:
   75 days, at 21.9% precision and 24 alerts per month.
 - EPSS at 0.10 came before the first sighting 50.2% of the time, median 73
   days.
-- nuclei plus any PoC comes before 76% of first sightings at about 142 alerts
-  per month internet-wide. 6.8% of sightings had no prior signal.
+- nuclei or any PoC came before 79% of first sightings, at about 138 alerts
+  per month internet-wide. 16.6% of sighted CVEs never got either one.
 - The precision tables use "sighted at all within 180 days", which the
   timing lag affects less. Shadowserver writes rules for bugs it knows how to
   detect, so CVEs with public exploit code are more likely to be labeled
