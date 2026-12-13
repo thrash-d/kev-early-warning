@@ -72493,7 +72493,10 @@ Earlier, unsupported Django series (such as 5.1.x, 5.0.x, and 4.2.x) were not ev
 Django would like to thank Mohammed Fathy for reporting this issue."
 CVE-2026-125673,2026-12-02,,,3.7,CWE-41,
 CVE-2026-127929,2026-12-02,,,2.7,CWE-200,
-CVE-2026-132092,2026-12-02,,,9.8,CWE-89,
+CVE-2026-132092,2026-12-02,,,9.8,CWE-89,"An issue was discovered in Django 6.1 before 6.1.4, 6.0 before 6.0.11, and 5.2 before 5.2.20.
+The `range` and `in` lookups are subject to SQL injection in a query involving aliases or key transforms containing percent signs.
+Earlier, unsupported Django series (such as 5.1.x, 5.0.x, and 4.2.x) were not evaluated and may also be affected.
+Django would like to thank Cristian Panaro for reporting this issue."
 CVE-2026-132809,2026-12-02,,,5.3,CWE-131,
 CVE-2026-135114,2026-12-02,,,,,
 CVE-2026-136335,2026-12-02,,,,CWE-639,
@@ -80013,7 +80016,7 @@ CVE-2026-75127,2026-12-09,,,7.2,CWE-918,
 CVE-2026-77569,2026-12-09,,,,CWE-367,
 CVE-2026-77570,2026-12-09,,,,CWE-639,
 CVE-2026-77571,2026-12-09,,,,CWE-367,
-CVE-2026-88965,2026-12-09,,,7.4,CWE-269,
+CVE-2026-88965,2026-12-09,,,7.4,CWE-269,"Grafana's signup completion endpoint did not verify that the caller controlled the email address supplied in the request. On an instance where user signup is enabled, an unauthenticated attacker could complete signup for an address they did not control: no verification code was required unless email verification was enabled, and when it was, a code previously issued for that address was accepted even if it had already been used or revoked. Where a pending organization invitation existed for that address, the attacker was granted the invited role, up to Organization Administrator, in the inviting organization without possessing the invitation code, and received an authenticated session in the same response. Where the new account already belonged to the inviting organization, the invitation was consumed without granting any role, so the intended recipient could no longer accept it. Instances where user signup is disabled, which is the default configuration, are not affected."
 CVE-2026-89048,2026-12-09,,,5.0,CWE-22,
 CVE-2026-110174,2026-12-09,,,3.3,CWE-457,
 CVE-2026-123977,2026-12-09,,,,CWE-178,
