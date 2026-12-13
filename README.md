@@ -94,3 +94,10 @@ Then run the scripts from the repo root in the order listed in `HANDOFF.md`.
 - The GPM paper, arXiv 2609.31004, the closest prior work on PoC owners.
 
 `PLAN.md` maps the rest of the prior work and what this study adds to it.
+
+## License
+
+The code is under the MIT License, in `LICENSE`. `FINDINGS.md` and this
+README are under Creative Commons Attribution 4.0, in `LICENSE-CC-BY-4.0`.
+Data from the sources under "Credits", including the copies in `watch/state/`
+and `data/sources/`, keeps its own terms.
