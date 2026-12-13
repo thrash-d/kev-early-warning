@@ -160,6 +160,36 @@ Script: `shootout.py`.
 Once a major vendor says a bug is exploited, CISA usually lists it the same day
 or the next. Day granularity cannot resolve hours.
 
+MSRC's monthly files also carry other vendors' CVEs and ADV advisories. A CVE
+counts as Microsoft's here when its "Issuing CNA" note is Microsoft, or when
+it has no such note, which is the case only in older files. Dates are UTC.
+
+Microsoft CVEs that MSRC marks `Exploited:Yes` but KEV doesn't list: 3 in all.
+
+| Year flagged | Count | CVEs |
+|---|---|---|
+| 2023 | 1 | CVE-2023-24932 |
+| 2024 | 2 | CVE-2024-26234, CVE-2024-43491 |
+
+KEV entries with vendor Microsoft that MSRC never marked `Exploited:Yes`,
+backfill batches excluded: 138. Release is the earliest revision date for the
+CVE in any MSRC monthly file. Those files start in 2017, so 60 older CVEs have
+no release date and are left out of the median.
+
+| Year listed | Count | With a release date | Median days, release to KEV |
+|---|---|---|---|
+| 2022 | 85 | 41 | 889 |
+| 2023 | 6 | 4 | 119.5 |
+| 2024 | 13 | 12 | 236 |
+| 2025 | 14 | 9 | 132 |
+| 2026 | 20 | 12 | 95 |
+| All | 138 | 78 | 326 |
+
+- Only 3 Microsoft CVEs that MSRC flagged as exploited are missing from KEV.
+- Most Microsoft KEV entries that MSRC never flagged were listed months or
+  years after release. They read as later exploitation of old bugs, not
+  zero-days that MSRC missed.
+
 ## Robustness of the PoC result
 
 Script: `robustness.py`. Fresh KEV CVEs as above. PoC filters use only facts

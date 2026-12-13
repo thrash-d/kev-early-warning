@@ -2,6 +2,9 @@
 
 Day granularity: KEV dateAdded has no time of day, so "same day" is the finest bucket.
 """
+import json
+from pathlib import Path
+
 import duckdb
 
 BACKFILL_DAYS = ["2021-11-03", "2022-03-03", "2022-03-25", "2022-06-08"]
@@ -79,3 +82,34 @@ for src in ("msrc_itw", "p0_itw"):
         FROM signals s JOIN kev k USING (cve)
         WHERE s.source = '{src}' AND k.date_added NOT IN ({backfill}) AND s.first_seen::DATE >= DATE '2021-11-03'""")[0],
           "(n, median lag, share KEV same day or earlier, <=1d, <=7d, max)")
+
+# MSRC files also carry other vendors' CVEs (Chromium, Log4j, Azure Linux) and ADV advisories. A CVE counts as
+# Microsoft's when its "Issuing CNA" note says Microsoft; older files have no note and list only Microsoft's own.
+# Release = earliest revision date in any monthly file. Revision dates carry no zone and are read as UTC.
+catalog = {}
+for f in sorted(Path("data/sources/msrc").glob("[0-9][0-9][0-9][0-9]-*.json")):
+    for v in json.loads(f.read_text(encoding="utf-8")).get("Vulnerability") or []:
+        cve = v["CVE"].upper()
+        cna = next((n.get("Value") for n in v.get("Notes") or [] if n.get("Type") == 8 and n.get("Value")), None)
+        days = [r["Date"][:10] for r in v.get("RevisionHistory") or []]
+        old = catalog.get(cve, (None, None))
+        catalog[cve] = (old[0] or cna, min(d for d in days + [old[1]] if d) if days or old[1] else None)
+con.execute("CREATE TEMP TABLE msrc_cat (cve VARCHAR, cna VARCHAR, released DATE)")
+con.executemany("INSERT INTO msrc_cat VALUES (?, ?, ?)", [(c, cna, d) for c, (cna, d) in catalog.items()])
+ms_cve = "cve LIKE 'CVE-%' AND coalesce(cna, 'Microsoft') = 'Microsoft'"
+
+print("\n== Microsoft CVEs MSRC marks Exploited:Yes that are not in KEV, by year of the flag (UTC)")
+for row in q(f"""SELECT year(s.first_seen::DATE), count(*), string_agg(s.cve, ' ' ORDER BY s.cve)
+                 FROM signals s JOIN msrc_cat m USING (cve)
+                 WHERE s.source = 'msrc_itw' AND {ms_cve} AND s.cve NOT IN (SELECT cve FROM kev)
+                 GROUP BY 1 ORDER BY 1"""):
+    print("  ", row)
+
+print("\n== KEV vendor Microsoft, backfill days excluded, never marked Exploited:Yes by MSRC, by listing year")
+print("   (year, n, n with an MSRC release date, median days release -> KEV listing)")
+for row in q(f"""SELECT year(k.date_added), count(*), count(m.released), median(k.date_added - m.released)
+                 FROM kev k LEFT JOIN msrc_cat m USING (cve)
+                 WHERE k.vendor = 'Microsoft' AND k.date_added NOT IN ({backfill})
+                   AND k.cve NOT IN (SELECT cve FROM signals WHERE source = 'msrc_itw')
+                 GROUP BY ROLLUP (1) ORDER BY 1 NULLS LAST"""):
+    print("  ", row)
