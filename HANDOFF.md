@@ -22,10 +22,6 @@ attack that Shadowserver honeypots observed.
   a git repo or pushing. The `data` folder never goes in git.
 - No credentials or API keys. Every source is public and free.
 - No integration with employer systems or client data.
-- Owner preferences: chat in the cave-tone voice; commands as single lines;
-  no AI attribution anywhere; technical files follow Google developer
-  documentation style. A Vale slop-linter hook checks Markdown edits:
-  sentence-case headings, no em dashes, at most four bold phrases.
 - Python with DuckDB 1.5.6 for queries and numpy for the one model. No
   scikit-learn. Run scripts from the project folder; they use relative paths.
 
@@ -47,10 +43,7 @@ attack that Shadowserver honeypots observed.
 | `watch/state/` | Live watch working state, committed by the workflow |
 | `data/watch/` | Live watch download cache, not in git |
 | `archive/drafts/` | Old unsent post and emails, archived 2026-12-10 (K: old) |
-| Dashboard | https://claude.ai/artifact/MPJFym8rwVFX1FhmvBds9c (private until shared). `export_viz.py` writes its data to `viz/`; `viz/index.html` is the page |
-
-The `data` folder is about 14 GB. The C: drive had about 22 GB free when the
-downloads started.
+| `data/` as a whole | About 14 GB, not in git |
 
 ## Data sources
 
