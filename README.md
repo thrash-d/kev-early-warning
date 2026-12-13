@@ -15,7 +15,7 @@ a proof-of-concept repo for it or a nuclei template lands for it.
 
 The rule is running forward on new CVEs, with its arms and pass condition
 written down before the first run. Commit
-`8013dcc841a6cc4f1e17b3d5ed6b19e3fc16f544` recorded the rule at 00:32 CDT on
+`a00cd32c6fb5c6af97061e8b9855e6f6519298c6` recorded the rule at 00:32 CDT on
 2026-10-16, and the first run came about a minute later. An amendment the
 same day, while every alert was still pending, added a second arm that swaps
 nuclei for Hacker News, plus lower EPSS thresholds to compare against. Both are in `FINDINGS.md`
