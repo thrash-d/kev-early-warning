@@ -11,7 +11,7 @@ COHORTS = [("published <=90d before listing", "#2a78d6"),
            ("published >2y before", "#1baf7a")]
 TEXT, MUTED, SURFACE, GRID = "#0b0b0b", "#52514e", "#fcfcfb", "#e4e3df"
 
-con = duckdb.connect("data/kev.duckdb", read_only=True)
+con = duckdb.connect("data/kev.duckdb", read_only=True, config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 backfill = ", ".join(f"DATE '{d}'" for d in BACKFILL_DAYS)
 con.execute(f"""

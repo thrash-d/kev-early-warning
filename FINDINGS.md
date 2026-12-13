@@ -114,11 +114,11 @@ to 2026-10-14, n=643. Share by when the signal first appeared:
 
 | Signal | >30d before | 8-30d | 2-7d | 1d | Same day | After | Never | Median lead |
 |---|---|---|---|---|---|---|---|---|
-| PoC on GitHub | 6.7% | 9.2% | 7.9% | 3.3% | 5.3% | 29.4% | 38.3% | 10d |
-| nuclei template | 3.3% | 5.9% | 4.5% | 1.9% | 1.4% | 17.3% | 65.8% | 12d |
+| PoC on GitHub | 6.7% | 9.0% | 7.8% | 2.2% | 5.4% | 30.6% | 38.3% | 11d |
+| nuclei template | 3.3% | 5.8% | 4.5% | 1.4% | 1.9% | 17.4% | 65.8% | 14d |
 | Metasploit module | 1.6% | 1.6% | 0.9% | 0.3% | 0.3% | 17.1% | 78.2% | 22d |
 | Exploit-DB | 0.3% | 0.3% | 0.0% | 0.0% | 0.0% | 8.7% | 90.7% | 32d |
-| Any of the four | 8.1% | 10.0% | 8.2% | 3.6% | 5.0% | 32.5% | 32.7% | 12d |
+| Any of the four | 8.1% | 9.8% | 8.1% | 2.3% | 5.3% | 33.7% | 32.7% | 14d |
 | EPSS >= 0.10 | 2.2% | 3.6% | 2.6% | 0.6% | 0.5% | 74.3% | 16.2% | 12d |
 
 This table's denominator includes fresh CVEs with no EPSS score before
@@ -130,8 +130,8 @@ Precision for signals first seen 2022-01-01 to 2025-10-14 (hit = KEV within
 | Signal | Signals/month | Precision |
 |---|---|---|
 | Metasploit module | 9.0 | 13.4% |
-| nuclei template | 53.5 | 4.5% |
-| PoC on GitHub | 107.3 | 3.5% |
+| nuclei template | 53.4 | 4.5% |
+| PoC on GitHub | 107.2 | 3.5% |
 | Exploit-DB | 17.2 | 2.4% |
 | EPSS >= 0.10, switch days excluded | 443 | 0.44% |
 | EPSS >= 0.50, switch days excluded | 103 | 0.98% |
@@ -178,7 +178,7 @@ still missed.
 | PoC, no forks, not before publication | 26.1% [22.7-29.5] | 44.8% | 178.4 | 2.17% [1.86-2.53] |
 | PoC, 2nd distinct owner | 17.9% [15.1-20.8] | 31.0% | 29.4 | 9.00% [7.35-10.42] |
 | PoC, 3rd distinct owner | 11.4% [8.9-13.8] | 19.8% | 15.1 | 13.70% [11.08-16.33] |
-| nuclei template | 15.6% [12.8-18.4] | 26.6% | 53.5 | 4.53% [3.74-5.31] |
+| nuclei template | 14.9% [12.1-17.6] | 25.5% | 53.4 | 4.49% [3.67-5.23] |
 | Metasploit module | 4.4% [2.8-5.9] | 7.7% | 9.0 | 13.41% [10.24-16.83] |
 | EPSS >= 0.10 | 8.2% [6.1-10.6] | 14.6% | 443.4 | 0.44% [0.35-0.53] |
 | EPSS >= 0.50 | 4.2% [2.8-5.8] | 7.4% | 103.2 | 0.98% [0.70-1.30] |
@@ -256,14 +256,14 @@ by attribute, fresh KEV CVEs:
 | Vendor | Fortinet | 19 | 36.8% |
 | Vendor | Citrix | 15 | 40.0% |
 | Vendor | VMware | 13 | 46.2% |
-| Attack vector | Network | 492 | 38.4% |
+| Attack vector | Network | 492 | 38.2% |
 | Attack vector | Local | 140 | 10.0% |
 | CWE | CWE-416 use after free | 34 | 2.9% |
 | CWE | CWE-843 type confusion | 21 | 4.8% |
 | CWE | CWE-306 missing authentication | 24 | 54.2% |
 | CWE | CWE-502 deserialization | 25 | 48.0% |
 | Ransomware use | Known | 121 | 46.3% |
-| Ransomware use | Unknown | 522 | 28.5% |
+| Ransomware use | Unknown | 522 | 28.4% |
 
 Edge and network appliances are not the blind spot. Public exploit code warns
 for them most often. The blind spot is memory-corruption zero-days in
@@ -278,14 +278,14 @@ CVE mentions, 2,202 distinct CVEs. Eight days hit the 1,000-result cap.
 
 | Population | n | HN before listing | Same day | After | Median lead |
 |---|---|---|---|---|---|
-| Fresh KEV CVEs | 643 | 9.6% | 4.2% | 18.0% | 5 days |
-| Fresh, excluding vendor zero-days | 413 | 10.9% | 2.9% | 13.1% | 6 days |
+| Fresh KEV CVEs | 643 | 9.2% | 4.4% | 18.4% | 5 days |
+| Fresh, excluding vendor zero-days | 413 | 10.7% | 3.1% | 13.1% | 6 days |
 
 Deployable rule (first HN mention while the CVE is at most 90 days old): 16.0
-alerts per month at 8.93% precision.
+alerts per month at 8.69% precision.
 
 HN and the 2nd-owner PoC rule catch different CVEs. Of 643 fresh KEV CVEs,
-5.0% were caught by both, 12.9% by the PoC rule only, and 4.7% by HN only.
+4.8% were caught by both, 13.1% by the PoC rule only, and 4.4% by HN only.
 
 Equal alert budget, CVEs at most 90 days old, 365-day follow-up
 (`export_viz.py`, `viz/budget.csv`). EPSS crossings on model-switch days are
@@ -293,10 +293,10 @@ left out of both its alerts and its fresh POD:
 
 | Rule | Alerts/month | Precision | Fresh POD |
 |---|---|---|---|
-| 2nd-owner PoC or HN mention | 26.8 | 11.83% | 22.6% |
+| 2nd-owner PoC or HN mention | 26.7 | 11.70% | 22.2% |
 | EPSS >= 0.10 | 28.4 | 4.97% | 7.9% |
 
-At the same alert volume, the two free public signals catch 2.9x as many fresh
+At the same alert volume, the two free public signals catch 2.8x as many fresh
 KEV CVEs before listing, at 2.4x the precision.
 
 ## Ransomware use
@@ -441,9 +441,9 @@ on the KEV listing day. Train: listings 2022-2023 (n=546, 27.1% tagged).
 Test: listings 2024 (n=186, 23.7% tagged). Label: ransomware flag as of
 2026-10-15.
 
-- Test AUC 0.616 for the model, 0.557 for "PoC before listing" alone.
-- The model's top 20% of 2024 listings (n=38) were 34.2% tagged, 1.4x the
-  base rate, and held 29.5% of tagged entries.
+- Test AUC 0.621 for the model, 0.578 for "PoC before listing" alone.
+- The model's top 20% of 2024 listings (n=38) were 36.8% tagged, 1.6x the
+  base rate, and held 31.8% of tagged entries.
 - Largest weights: consumer or mobile vendor -1.58, PoC before listing
   +0.43, CVE age -0.29.
 - `data/sources/stopransomware.csv` lists 25 #StopRansomware advisories
@@ -506,37 +506,37 @@ Which signal came first, for those 205 CVEs:
 
 | Signal | Before first attack | Same day | After | Never | Median lead |
 |---|---|---|---|---|---|
-| KEV listing | 21.5% | 1.0% | 11.2% | 66.3% | 29 days |
-| EPSS >= 0.10 | 49.8% | 0.5% | 21.5% | 28.3% | 72.5 days |
-| PoC, any repo | 43.4% | 2.4% | 4.9% | 49.3% | 85 days |
-| PoC, 2nd owner | 25.9% | 3.4% | 7.3% | 63.4% | 59 days |
-| nuclei template | 66.8% | 3.4% | 7.8% | 22.0% | 76 days |
-| Hacker News | 8.3% | 2.0% | 4.4% | 85.4% | 61 days |
-| Bluesky mention | 93.7% | 0.5% | 3.4% | 2.4% | 97.5 days |
-| Mastodon mention | 57.1% | 2.0% | 1.5% | 39.5% | 73 days |
-| Telegram mention | 73.7% | 2.4% | 2.9% | 21.0% | 98 days |
-| SSVC "poc" | 43.9% | 0.5% | 3.4% | 52.2% | 103.5 days |
+| KEV listing | 22.4% | 1.0% | 10.2% | 66.3% | 28 days |
+| EPSS >= 0.10 | 50.2% | 2.4% | 19.0% | 28.3% | 73 days |
+| PoC, any repo | 45.9% | 1.0% | 3.9% | 49.3% | 75.5 days |
+| PoC, 2nd owner | 28.8% | 2.0% | 5.9% | 63.4% | 49 days |
+| nuclei template | 69.3% | 1.5% | 7.3% | 22.0% | 75 days |
+| Hacker News | 10.2% | 0.5% | 3.9% | 85.4% | 60 days |
+| Bluesky mention | 94.1% | 0.0% | 3.4% | 2.4% | 97 days |
+| Mastodon mention | 59.0% | 0.5% | 1.0% | 39.5% | 70 days |
+| Telegram mention | 76.1% | 0.0% | 2.9% | 21.0% | 90.5 days |
+| SSVC "poc" | 44.4% | 0.5% | 2.9% | 52.2% | 102 days |
 
 Precision for signals from 2024-11-01 to 2026-04-14 on CVEs at most 90 days
 old. Hit = KEV listing or honeypot attack within 180 days.
 
 | Signal | Alerts/month | Precision, KEV only | Precision, KEV or honeypot |
 |---|---|---|---|
-| nuclei template | 24.2 | 9.52% | 21.67% |
-| PoC, 2nd owner | 22.2 | 12.73% | 16.10% |
-| PoC, 2nd owner or nuclei | 40.8 | 9.45% | 16.78% |
-| EPSS >= 0.10 | 36.5 | 3.46% | 7.87% |
-| Hacker News | 18.0 | 6.07% | 7.35% |
-| PoC, any repo | 124.1 | 3.62% | 4.59% |
-| Bluesky mention | 1,925.1 | 0.52% | 0.70% |
+| nuclei template | 24.2 | 9.74% | 21.85% |
+| PoC, 2nd owner | 22.2 | 12.95% | 16.32% |
+| PoC, 2nd owner or nuclei | 40.9 | 9.70% | 17.02% |
+| EPSS >= 0.10 | 36.6 | 3.46% | 8.02% |
+| Hacker News | 18.0 | 5.77% | 7.05% |
+| PoC, any repo | 124.2 | 3.71% | 4.68% |
+| Bluesky mention | 1,922.0 | 0.51% | 0.69% |
 | SSVC "poc" | 1,024.0 | 0.17% | 0.37% |
 
 - Read the timing columns as "before the first tagged sighting", not before
   the first attack. See the next section.
-- EPSS at 0.10 comes before the first sighting far more often (49.8%) than it
+- EPSS at 0.10 comes before the first sighting far more often (50.2%) than it
   comes before KEV listing.
-- A nuclei template comes first most often: 66.8% before the first sighting,
-  median 76 days, 21.67% precision at 24 alerts per month.
+- A nuclei template comes first most often: 69.3% before the first sighting,
+  median 75 days, 21.85% precision at 24 alerts per month.
 - Bluesky and Telegram mention almost every CVE early. High recall, no
   precision.
 
@@ -553,17 +553,17 @@ retroactively. A first sighting is therefore the later of the first attack and
 the rule date. Same 205 CVEs as above.
 
 - KEV-listed study CVEs (n=69): CISA confirmed exploitation before the first
-  sighting for 63.8%, a median 29 days earlier, IQR 5 to 74 days.
+  sighting for 66.7%, a median 28 days earlier, IQR 5 to 74 days.
 - Median days from publication: public exploit 3.5, KEV 13, first sighting
   102.
-- Same-day batches: 39.1% of the 885 CVEs first sighted after 2024-10-31 came
+- Same-day batches: 39.0% of the 887 CVEs first sighted after 2024-10-31 came
   on days with 5 or more new CVEs. Of 345 such batch CVEs, 246 were published
   before 2024, which points to rule releases, not attack waves. 23.4% of the
   205 study CVEs were first sighted on a batch day.
 - Public exploit code (PoC, nuclei, Metasploit or Exploit-DB) came before the
-  first sighting for 77.6%; 16.1% never had one.
-- Sightings do not cluster right after the exploit: 9.1% within 7 days, 49.7%
-  after 90 days. Median nuclei-to-sighting gap 74 days, 13.2% within 14 days.
+  first sighting for 80.5%; 16.1% never had one.
+- Sightings do not cluster right after the exploit: 9.6% within 7 days, 49.7%
+  after 90 days. Median nuclei-to-sighting gap 74 days, 12.4% within 14 days.
   So rules are not simply written and matched on the day a PoC appears.
 
 The lead times in the race table are upper bounds. Whether a CVE was sighted
@@ -588,7 +588,7 @@ as misses. Values are the Kaplan-Meier share listed in KEV by each day.
 | Signal | Warnings | Listed | 30 days | 90 days | 180 days | 365 days | 730 days |
 |---|---|---|---|---|---|---|---|
 | PoC, 2nd distinct owner | 1,068 | 174 | 9.34% | 11.70% | 14.93% | 17.55% | 17.90% |
-| nuclei template | 1,495 | 142 | 5.33% | 7.03% | 8.27% | 9.86% | 10.18% |
+| nuclei template | 1,491 | 138 | 5.07% | 6.78% | 8.03% | 9.62% | 9.94% |
 | EPSS >= 0.50 | 429 | 42 | 4.90% | 7.01% | 8.69% | 9.94% | 9.94% |
 | EPSS >= 0.10 | 1,520 | 87 | 2.76% | 3.96% | 4.79% | 5.66% | 5.86% |
 | PoC, any repo | 6,921 | 262 | 1.93% | 2.64% | 3.28% | 4.00% | 4.21% |
@@ -680,24 +680,24 @@ it tests.
 Script: `vendor_rule.py`. The live-watch rule (first nuclei template or
 first 2nd-owner PoC) over the `honeypot.py` window: signals from 2024-11-01
 to 2026-04-14, CVE at most 90 days old, outcome KEV or honeypot sighting
-within 180 days. 687 alerts, 39.5 a month, 17.2% precision.
+within 180 days. 689 alerts, 39.6 a month, 17.4% precision.
 
 | Split | Alerts | Precision |
 |---|---|---|
-| First signal a nuclei template | 348 | 21.6% |
-| First signal a 2nd-owner PoC | 339 | 12.7% |
-| CPE in NVD | 465 | 21.5% |
+| First signal a nuclei template | 349 | 21.8% |
+| First signal a 2nd-owner PoC | 340 | 12.9% |
+| CPE in NVD | 467 | 21.8% |
 | No CPE in NVD | 222 | 8.1% |
 | CVSS 3.1 9 to 10 | 268 | 25.0% |
-| CVSS 3.1 7 to 8.9 | 231 | 14.3% |
-| CVSS 3.1 under 7 | 144 | 6.9% |
+| CVSS 3.1 7 to 8.9 | 232 | 14.7% |
+| CVSS 3.1 under 7 | 145 | 7.6% |
 | XSS, CWE-79 | 49 | 4.1% |
 | Missing authentication, CWE-306 | 20 | 40.0% |
 
-- CVSS 9 to 10 held in both halves of the window: 26.9% before 2025-08-01
-  and 23.5% after.
-- Dropping alerts with CVSS under 7 or CWE-79 keeps 523 of 687 alerts and
-  106 of 118 hits: about 30 a month at 20.3%. That filter was picked after
+- CVSS 9 to 10 held in both halves of the window: 27.5% before 2025-08-01
+  and 23.0% after.
+- Dropping alerts with CVSS under 7 or CWE-79 keeps 524 of 689 alerts and
+  107 of 120 hits: about 30 a month at 20.4%. That filter was picked after
   seeing these numbers, so treat it as a lead for the next test, not a
   result. The live watch keeps the pre-registered rule.
 - No vendor has enough alerts to rank. Microsoft has the most with a CPE,
@@ -762,8 +762,8 @@ Expected from the study (`honeypot.py`, signals 2024-11-01 to 2026-04-14):
 
 | Arm | Alerts/month | Precision, KEV only | Precision, KEV or honeypot |
 |---|---|---|---|
-| Rule: 2nd-owner PoC or nuclei | 40.8 | 9.45% | 16.78% |
-| EPSS >= 0.10 | 36.5 | 3.46% | 7.87% |
+| Rule: 2nd-owner PoC or nuclei | 40.9 | 9.70% | 17.02% |
+| EPSS >= 0.10 | 36.6 | 3.46% | 8.02% |
 
 The rule passes if its KEV-or-honeypot precision beats the EPSS arm's at a
 similar alert volume. Honeypot sighting dates are rule-gated (see "Honeypot
@@ -804,8 +804,8 @@ News", which the original arms didn't test.
 Added arms, alerted and scored exactly like the original two:
 
 - `poc_or_hn`: the first 2nd-owner PoC repo or Hacker News mention. Hacker
-  News comes from the Algolia API, as in `hn_fetch.py`. Study baseline: 36.0
-  alerts a month at 11.18% KEV or honeypot (`honeypot.py`).
+  News comes from the Algolia API, as in `hn_fetch.py`. Study baseline: 36.1
+  alerts a month at 11.32% KEV or honeypot (`honeypot.py`).
 - `epss_0.05`, `epss_0.03` and `epss_0.02`: first EPSS crossing of each
   threshold, skipping model-switch days. No study baseline, because v5
   scores on a different scale from the models in the study window.
@@ -818,9 +818,9 @@ reported with 95% Wilson intervals, and the write-up says whether the
 intervals overlap. `poc_or_hn` is judged the same way against the EPSS arm
 closest to its own volume, as a second result.
 
-Baseline correction: the EPSS arm skips model-switch days, but the 36.5 a
-month at 7.87% above didn't. With switch days skipped, `honeypot.py` gives
-32.0 a month at 7.55%, and `watch/status.md` shows that.
+Baseline correction: the EPSS arm skips model-switch days, but the 36.6 a
+month at 8.02% above didn't. With switch days skipped, `honeypot.py` gives
+32.1 a month at 7.72%, and `watch/status.md` shows that.
 
 Recalibration storms: EPSS sometimes lifts many CVEs at once with no
 change of model version. On 2026-08-23, 1,921 CVEs first crossed 0.02 and
@@ -848,3 +848,28 @@ scoring uses before it calls an alert a miss. A hit that lands sooner stays
 in "Hits so far". The first alerts, signaled on 2026-10-16, mature after
 their follow-up ends on 2027-04-14. Until then the column shows 0 and the
 precision shows "n/a".
+
+## Dates in UTC, 2026-12-13
+
+Every script now opens the database with its time zone set to UTC. Before
+this, DuckDB cut timestamps into dates in the time zone of the machine that
+ran the scripts, which was US Central. Someone in another time zone would
+have gotten slightly different numbers, and the live watch already uses
+UTC.
+
+The numbers in this log are from the UTC run. What moved:
+
+- Signals with a timestamp, such as Hacker News, nuclei templates and
+  honeypot sightings, shift by up to a day near midnight. Most results
+  moved by a few tenths of a point. For example, the 2nd-owner PoC or
+  Hacker News rule went from 22.6% to 22.2% fresh POD and from 11.83% to
+  11.70% precision.
+- The largest moves are in the honeypot race table, where a one-day shift
+  changes "before" to "same day". nuclei before the first sighting went
+  from 66.8% to 69.3%.
+- Numbers built only on EPSS dates did not move, because those dates come
+  from date strings, not timestamps.
+- Bootstrap intervals in `robustness.py` vary slightly between runs. The
+  nuclei row now shows the UTC run's interval.
+- The expected values in `early_watch.py` now match the UTC run. The pass
+  condition and the arms are unchanged.

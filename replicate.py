@@ -7,7 +7,7 @@ import duckdb
 
 WINDOW_END = "2026-07-23"  # day before Barracuda published
 
-con = duckdb.connect("data/kev.duckdb")
+con = duckdb.connect("data/kev.duckdb", config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 con.execute("""
     CREATE TABLE IF NOT EXISTS kev_epss AS

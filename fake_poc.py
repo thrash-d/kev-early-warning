@@ -4,7 +4,7 @@ Deleted is not the same as fake: some real PoCs are taken down. Treat the delete
 """
 import duckdb
 
-con = duckdb.connect("data/kev.duckdb", read_only=True)
+con = duckdb.connect("data/kev.duckdb", read_only=True, config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 q = lambda sql: con.execute(sql).fetchall()
 

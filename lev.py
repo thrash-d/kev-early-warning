@@ -9,7 +9,7 @@ import duckdb
 CUTOFF, FOLLOW_END = "2025-10-14", "2026-10-14"
 BACKFILL_DAYS = ["2021-11-03", "2022-03-03", "2022-03-25", "2022-06-08"]
 
-con = duckdb.connect("data/kev.duckdb")
+con = duckdb.connect("data/kev.duckdb", config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 q = lambda sql: con.execute(sql).fetchall()
 backfill = ", ".join(f"DATE '{d}'" for d in BACKFILL_DAYS)

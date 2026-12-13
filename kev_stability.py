@@ -31,7 +31,7 @@ print(f"snapshots {len(commits) // 2} | dateAdded rewrites {len(rewrites)} | rem
 for r in rewrites[:10] + removals[:10] + readds[:10]:
     print("  ", r)
 
-con = duckdb.connect("data/kev.duckdb", read_only=True)
+con = duckdb.connect("data/kev.duckdb", read_only=True, config={"TimeZone": "UTC"})
 print("\n== Days from NVD publication to KEV listing, CVEs published 2021 on, by publication year (backfill excluded)")
 for row in con.execute("""
     SELECT year(n.published), count(*), median(k.date_added - n.published),

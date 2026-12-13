@@ -28,7 +28,7 @@ if __name__ == "__main__":
         w = csv.writer(fh)
         w.writerow(["cve", "published", "last_modified", "status", "nist_cvss", "other_cvss", "has_cpe"])
         w.writerows(rows())
-    con = duckdb.connect(str(DATA / "kev.duckdb"))
+    con = duckdb.connect(str(DATA / "kev.duckdb"), config={"TimeZone": "UTC"})
     con.execute("SET enable_progress_bar = false")
     con.execute(f"CREATE OR REPLACE TABLE nvd_enrich AS SELECT * FROM read_csv('{tmp.as_posix()}', header=true, quote='\"')")
     tmp.unlink()

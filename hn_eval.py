@@ -9,7 +9,7 @@ KEV_START, KEV_END = "2022-01-01", "2026-10-14"
 SIGNAL_START, FOLLOW_UP = "2022-01-01", 365
 SIGNAL_END = "2025-10-14"
 
-con = duckdb.connect("data/kev.duckdb", read_only=True)
+con = duckdb.connect("data/kev.duckdb", read_only=True, config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 q = lambda sql: con.execute(sql).fetchall()
 backfill = ", ".join(f"DATE '{d}'" for d in BACKFILL_DAYS)

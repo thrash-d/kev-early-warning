@@ -135,7 +135,7 @@ Against KEV listing:
 - Deployable 2nd-owner PoC rule: 12% to 18% precision at 13 to 17 alerts per
   month, against EPSS at 0.10 with the same age limit at 4% to 5% and 27 per
   month. Adding Hacker News, at an equal budget of about 27 alerts per month:
-  22.6% POD and 11.8% precision against EPSS at 7.9% and 5.0%.
+  22.2% POD and 11.7% precision against EPSS at 7.9% and 5.0%.
 - The result held through every robustness check: fake-PoC filters, a
   replay of deleted repos (13,561 of 39,376 were deleted), matched
   populations, held-out years, bootstrap intervals and bulk-account removal.
@@ -148,13 +148,13 @@ published since 2024-11-01:
   CPE mapping (81 of 82 missing).
 - The first honeypot sighting is a late, rule-gated date, not the first
   attack. Shadowserver tags a CVE only after it writes a detection rule and
-  does not tag past events. For 64% of the KEV-listed study CVEs, CISA had
-  confirmed exploitation a median 29 days before the first sighting. Old CVEs
+  does not tag past events. For 67% of the KEV-listed study CVEs, CISA had
+  confirmed exploitation a median 28 days before the first sighting. Old CVEs
   appear in same-day batches, which are rule releases. See
   `detection_lag.py`. Lead times below are upper bounds.
-- nuclei templates came before the first sighting 66.8% of the time, median
-  76 days, at 21.7% precision and 24 alerts per month.
-- EPSS at 0.10 came before the first sighting 49.8% of the time, median 72.5
+- nuclei templates came before the first sighting 69.3% of the time, median
+  75 days, at 21.9% precision and 24 alerts per month.
+- EPSS at 0.10 came before the first sighting 50.2% of the time, median 73
   days.
 - nuclei plus any PoC comes before 76% of first sightings at about 142 alerts
   per month internet-wide. 6.8% of sightings had no prior signal.

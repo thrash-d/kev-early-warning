@@ -179,7 +179,7 @@ if __name__ == "__main__":
         store = fn()
         print(f"{name}: {len(store)} CVEs")
         rows += [(cve, name, ts, detail) for cve, (ts, detail) in store.items()]
-    con = duckdb.connect("data/kev.duckdb")
+    con = duckdb.connect("data/kev.duckdb", config={"TimeZone": "UTC"})
     con.execute("CREATE OR REPLACE TABLE signals (cve VARCHAR, source VARCHAR, first_seen TIMESTAMPTZ, detail VARCHAR)")
     con.executemany("INSERT INTO signals VALUES (?, ?, ?, ?)", rows)
     print(con.execute("""

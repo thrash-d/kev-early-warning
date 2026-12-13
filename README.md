@@ -33,8 +33,8 @@ under "Live watch".
 The backtest uses data from 2021 to 2026. Each number below comes from `FINDINGS.md`,
 with the script that produces it.
 
-- At an equal alert budget, the 2nd-owner PoC or Hacker News rule caught 22.6%
-  of fresh KEV CVEs before listing, at 11.83% precision and 26.8 alerts a
+- At an equal alert budget, the 2nd-owner PoC or Hacker News rule caught 22.2%
+  of fresh KEV CVEs before listing, at 11.70% precision and 26.7 alerts a
   month. EPSS at 0.10 caught 7.9% at 4.97% precision and 28.4 alerts a month.
   `export_viz.py`
 - The 2nd-owner PoC rule alone ran 12.04% to 17.93% precision at 17.1 to 13.4

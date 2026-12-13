@@ -4,7 +4,7 @@ import duckdb
 BACKFILL_DAYS = ["2021-11-03", "2022-03-03", "2022-03-25", "2022-06-08"]
 CURRENT = "2026-10-14"
 
-con = duckdb.connect("data/kev.duckdb", read_only=True)
+con = duckdb.connect("data/kev.duckdb", read_only=True, config={"TimeZone": "UTC"})
 backfill = ", ".join(f"DATE '{d}'" for d in BACKFILL_DAYS)
 for label, start in (("2022 on", "2022-01-01"), ("v2023 era on", "2023-03-07")):
     for t in (0.10, 0.50):

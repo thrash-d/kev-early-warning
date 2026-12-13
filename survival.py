@@ -10,7 +10,7 @@ MODEL_SWITCH_DAYS = ["2022-02-04", "2023-03-07", "2025-03-17", "2026-06-15"]
 SIGNAL_START, DATA_END = "2022-01-01", "2026-10-14"
 HORIZONS = [30, 90, 180, 365, 730]
 
-con = duckdb.connect("data/kev.duckdb", read_only=True)
+con = duckdb.connect("data/kev.duckdb", read_only=True, config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 switches = ", ".join(f"DATE '{d}'" for d in MODEL_SWITCH_DAYS)
 

@@ -56,7 +56,7 @@ finish(fig, ax, "head-to-head.png", "Same alert load. Nearly 3x the early catche
        "CVEs at most 90 days old. Real = listed in KEV within a year. Source: kev-early-warning, export_viz.py")
 
 # ---- Three real CVEs: when each signal fired
-con = duckdb.connect("data/kev.duckdb", read_only=True)
+con = duckdb.connect("data/kev.duckdb", read_only=True, config={"TimeZone": "UTC"})
 CASES = [("CVE-2024-29824", "Ivanti Endpoint Manager"), ("CVE-2023-27532", "Veeam Backup & Replication"),
          ("CVE-2025-6218", "WinRAR")]
 timeline = {}

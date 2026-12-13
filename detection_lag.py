@@ -9,7 +9,7 @@ import duckdb
 
 PUB_START = "2024-11-01"
 
-con = duckdb.connect("data/kev.duckdb", read_only=True)
+con = duckdb.connect("data/kev.duckdb", read_only=True, config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 q = lambda sql: con.execute(sql).fetchall()
 

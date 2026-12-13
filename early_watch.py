@@ -54,8 +54,8 @@ LEDGER = ["cve", "arm", "trigger", "signal_date", "detected", "published"]
 NVD_FIELDS = ["cve", "published", "cpe_vendor", "cpe_product", "cvss31", "cwe", "description"]
 # Study baselines: alerts per month, precision KEV or honeypot (180 days). honeypot.py; the filtered row vendor_rule.py.
 # The epss baseline skips model-switch days as the arm does. Lower EPSS thresholds have none: v5 scores on another scale.
-EXPECTED = {"rule": (40.8, 0.1678), "poc_or_hn": (36.0, 0.1118), "rule, CVSS 7+ not XSS": (30.1, 0.203),
-            "epss": (32.0, 0.0755)}
+EXPECTED = {"rule": (40.9, 0.1702), "poc_or_hn": (36.1, 0.1132), "rule, CVSS 7+ not XSS": (30.1, 0.204),
+            "epss": (32.1, 0.0772)}
 
 
 def utc_day(ts):

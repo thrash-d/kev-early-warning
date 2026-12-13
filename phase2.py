@@ -15,7 +15,7 @@ STUDY_START, STUDY_END = "2022-01-01", "2026-10-14"
 FOLLOW_UP = 365
 EVENT_END = "2025-10-14"  # last warning day with a full follow-up year
 
-con = duckdb.connect("data/kev.duckdb")
+con = duckdb.connect("data/kev.duckdb", config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 q = lambda sql, *p: con.execute(sql, list(p)).fetchall()
 backfill = ", ".join(f"DATE '{d}'" for d in BACKFILL_DAYS)

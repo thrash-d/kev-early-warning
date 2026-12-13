@@ -20,7 +20,7 @@ SIGNALS = {
     "Hacker News": "(SELECT cve, min(first_seen)::DATE AS fs FROM signals WHERE source = 'hn' GROUP BY cve)",
 }
 
-con = duckdb.connect("data/kev.duckdb", read_only=True)
+con = duckdb.connect("data/kev.duckdb", read_only=True, config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 q = lambda sql: con.execute(sql).fetchall()
 con.execute("""CREATE TEMP TABLE att AS SELECT c.cve, min(c.first_ts)::DATE ad FROM circl c JOIN nvd n USING (cve)

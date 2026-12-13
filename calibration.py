@@ -7,7 +7,7 @@ import duckdb
 
 BACKFILL_DAYS = ["2021-11-03", "2022-03-03", "2022-03-25", "2022-06-08"]
 
-con = duckdb.connect("data/kev.duckdb", read_only=True)
+con = duckdb.connect("data/kev.duckdb", read_only=True, config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 backfill = ", ".join(f"DATE '{d}'" for d in BACKFILL_DAYS)
 

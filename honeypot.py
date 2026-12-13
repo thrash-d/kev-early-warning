@@ -9,7 +9,7 @@ import duckdb
 PUB_START = "2024-11-01"
 SOCIAL_START = "2024-12-19"  # Bluesky coverage start; later than Mastodon and Telegram post-2024 data
 
-con = duckdb.connect("data/kev.duckdb")
+con = duckdb.connect("data/kev.duckdb", config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 q = lambda sql: con.execute(sql).fetchall()
 con.execute("CREATE OR REPLACE TABLE circl AS SELECT * FROM read_csv('data/sources/circl_sightings.csv', header=true)")

@@ -14,7 +14,7 @@ MEMORY_CWES = ["CWE-119", "CWE-120", "CWE-122", "CWE-125", "CWE-416", "CWE-787",
 FEATURES = ["poc_before", "owner2_before", "nuclei_before", "msf_before", "vendor_zero_day", "network",
             "consumer_vendor", "cwe_auth", "cwe_injection", "cwe_memory", "log_age"]
 
-con = duckdb.connect("data/kev.duckdb", read_only=True)
+con = duckdb.connect("data/kev.duckdb", read_only=True, config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 inlist = lambda xs: ", ".join(f"'{x}'" for x in xs)
 backfill = ", ".join(f"DATE '{d}'" for d in BACKFILL_DAYS)

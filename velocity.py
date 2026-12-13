@@ -14,7 +14,7 @@ RATIOS = [2, 3, 5, 10]
 FLOORS = [0.005, 0.01, 0.02, 0.05, 0.10]
 FOLLOW_UP, MAX_AGE, STEP = 365, 90, 7
 
-con = duckdb.connect("data/kev.duckdb", read_only=True)
+con = duckdb.connect("data/kev.duckdb", read_only=True, config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 q = lambda sql: con.execute(sql).fetchall()
 backfill = ", ".join(f"DATE '{d}'" for d in BACKFILL_DAYS)

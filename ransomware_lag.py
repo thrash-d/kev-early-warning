@@ -12,7 +12,7 @@ HISTORY_START = "2025-01-27"  # first cisagov/kev-data snapshot
 SHARE_START, SHARE_END = "2022-01-01", "2024-12-31"  # later listings have had too little time to flip
 VENDORS = ["Microsoft", "Oracle", "Cisco", "Adobe", "Apache", "Apple", "Google"]
 
-con = duckdb.connect("data/kev.duckdb", read_only=True)
+con = duckdb.connect("data/kev.duckdb", read_only=True, config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 q = lambda sql: con.execute(sql).fetchall()
 backfill = ", ".join(f"DATE '{d}'" for d in BACKFILL_DAYS)

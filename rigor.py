@@ -9,7 +9,7 @@ MODEL_SWITCH_DAYS = ["2022-02-04", "2023-03-07", "2025-03-17", "2026-06-15"]
 KEV_START, KEV_END = "2022-01-01", "2026-10-14"
 SIGNAL_START, DATA_END = "2022-01-01", "2026-10-14"
 
-con = duckdb.connect("data/kev.duckdb")
+con = duckdb.connect("data/kev.duckdb", config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 q = lambda sql: con.execute(sql).fetchall()
 backfill = ", ".join(f"DATE '{d}'" for d in BACKFILL_DAYS)

@@ -129,7 +129,7 @@ def sanity(con):
 
 if __name__ == "__main__":
     DB.unlink(missing_ok=True)
-    con = duckdb.connect(str(DB))
+    con = duckdb.connect(str(DB), config={"TimeZone": "UTC"})
     load_epss(con)
     load_kev(con)
     load_nvd(con)

@@ -10,7 +10,7 @@ WINDOW_START, WINDOW_END = "2023-01-13", "2024-06-03"
 KEV_START = "2023-02-01"
 THRESHOLDS = [5, 20, 50, 100]
 
-con = duckdb.connect("data/kev.duckdb")
+con = duckdb.connect("data/kev.duckdb", config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 q = lambda sql: con.execute(sql).fetchall()
 backfill = ", ".join(f"DATE '{d}'" for d in BACKFILL_DAYS)

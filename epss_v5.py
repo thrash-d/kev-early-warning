@@ -9,7 +9,7 @@ import duckdb
 SWITCH = "2026-06-15"
 DAYS = ["2026-05-01", "2026-06-14", "2026-06-15", "2026-07-15", "2026-08-15", "2026-09-15", "2026-10-14"]
 
-con = duckdb.connect("data/kev.duckdb", read_only=True)
+con = duckdb.connect("data/kev.duckdb", read_only=True, config={"TimeZone": "UTC"})
 con.execute("SET enable_progress_bar = false")
 q = lambda sql: con.execute(sql).fetchall()
 

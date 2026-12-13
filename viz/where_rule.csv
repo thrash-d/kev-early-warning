@@ -1,24 +1,24 @@
 split,group,alerts,hits
-All,all,687,118
-First signal,nuclei,348,75
-First signal,poc,339,43
+All,all,689,120
+First signal,nuclei,349,76
+First signal,poc,340,44
 NVD attack vector,(none),44,8
-NVD attack vector,NETWORK,586,103
+NVD attack vector,NETWORK,588,105
 NVD attack vector,ADJACENT_NETWORK,13,2
 NVD attack vector,LOCAL,43,5
-CPE in NVD,has CPE,465,100
+CPE in NVD,has CPE,467,102
 CPE in NVD,no CPE,222,18
 CVSS 3.1 band,9-10,268,67
 CVSS 3.1 band,(none),44,8
-CVSS 3.1 band,7-8.9,231,33
-CVSS 3.1 band,under 7,144,10
+CVSS 3.1 band,7-8.9,232,34
+CVSS 3.1 band,under 7,145,11
 CWE,CWE-306,20,8
 CWE,CWE-502,17,5
 CWE,CWE-20,15,4
 CWE,CWE-78,25,5
 CWE,CWE-287,15,3
-CWE,(none),17,3
 CWE,CWE-74,17,3
+CWE,(none),17,3
 CWE,CWE-434,41,7
 CWE,CWE-862,25,4
 CWE,CWE-22,52,8
@@ -27,11 +27,11 @@ CWE,CWE-89,44,5
 CWE,CWE-200,23,2
 CWE,CWE-918,23,1
 CWE,CWE-79,49,2
-CVSS band by half of the window,"1st half, 9-10",119,32
-CVSS band by half of the window,"2nd half, 9-10",149,35
-CVSS band by half of the window,"1st half, under 7 or none",76,12
-CVSS band by half of the window,"2nd half, 7-8.9",131,20
+CVSS band by half of the window,"1st half, 9-10",120,33
+CVSS band by half of the window,"2nd half, 9-10",148,34
+CVSS band by half of the window,"1st half, under 7 or none",77,13
+CVSS band by half of the window,"2nd half, 7-8.9",132,21
 CVSS band by half of the window,"1st half, 7-8.9",100,13
 CVSS band by half of the window,"2nd half, under 7 or none",112,6
-"CVSS 3.1 at least 7, or none, and not XSS",True,523,106
-"CVSS 3.1 at least 7, or none, and not XSS",False,164,12
+"CVSS 3.1 at least 7, or none, and not XSS",True,524,107
+"CVSS 3.1 at least 7, or none, and not XSS",False,165,13
