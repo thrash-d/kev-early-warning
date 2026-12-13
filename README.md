@@ -57,7 +57,7 @@ file dated 2026-12-13:
 | Arm | Backtest alerts a month | Live alerts a month |
 |---|---|---|
 | Rule: 2nd-owner PoC or nuclei | 40.9 | 212.6 |
-| 2nd-owner PoC or Hacker News | 36.0 | 163.0 |
+| 2nd-owner PoC or Hacker News | 36.1 | 163.0 |
 | EPSS at 0.10 | 32.1 | 9.3 |
 
 The backtest figures come from `honeypot.py`. `FINDINGS.md` traces the gap
