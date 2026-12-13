@@ -41,3 +41,6 @@ data/sources/*
 # Live watch private product list and its matches
 watch/products.txt
 watch/mine.md
+
+# Old unsent post, emails and their charts, kept local
+archive/drafts/

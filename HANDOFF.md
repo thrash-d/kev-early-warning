@@ -42,7 +42,7 @@ attack that Shadowserver honeypots observed.
 | `watch/` | Live watch alert ledger and status, written by `early_watch.py` |
 | `watch/state/` | Live watch working state, committed by the workflow |
 | `data/watch/` | Live watch download cache, not in git |
-| `archive/drafts/` | Old unsent post and emails, archived 2026-12-10 (K: old) |
+| `archive/drafts/` | Old unsent post and emails, archived 2026-12-10 (K: old), kept local and not in git |
 | `data/` as a whole | About 14 GB, not in git |
 
 ## Data sources
@@ -289,9 +289,9 @@ rewritten daily and grows until July, so repo history grows with it.
 
 1. Check `watch/status.md` now and then against the baselines in
    `FINDINGS.md`. The workflow keeps it current.
-1. The emails in `archive/drafts/` will not be sent, so the questions they ask in
+1. The emails in the local `archive/drafts/` folder will not be sent, so the questions they ask in
    the open problems above stay unanswered unless the data answers them.
-1. Finish `archive/drafts/post.md` after the 90-day run. The placeholders marked
+1. Finish `archive/drafts/post.md`, which is local and not in git, after the 90-day run. The placeholders marked
    TODO take the live-watch numbers. It leads with the KEV gap and the
    alert-budget comparison, not honeypot lead times.
 1. Optional extras: Bluesky timing beyond CIRCL, ransomware.live victim

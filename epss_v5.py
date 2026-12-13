@@ -2,6 +2,8 @@
 
 Prompted by the live watch's EPSS arm, which fired far below its study baseline.
 """
+import os
+
 import duckdb
 
 SWITCH = "2026-06-15"
@@ -102,4 +104,5 @@ plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
 for side in ax.spines.values():
     side.set_color("#444444")
 fig.tight_layout()
+os.makedirs("archive/drafts/img", exist_ok=True)
 fig.savefig("archive/drafts/img/epss-v5.png", dpi=150)
