@@ -905,3 +905,35 @@ The numbers in this log are from the UTC run. What moved:
   nuclei row now shows the UTC run's interval.
 - The expected values in `early_watch.py` now match the UTC run. The pass
   condition and the arms are unchanged.
+
+## Sharper rule search, 2026-12-15
+
+Script: `sharper_rule.py`. Private, not part of the live-watch verdict. The
+live rule fires about 215 times a month, so this looked for a cut at 20 to
+40 a month with a much higher hit rate. Data: the live-watch state, so only
+CVEs published from 2026-07-08. Dev window: signals 2026-07-08 to
+2026-10-15. Holdout: 2026-10-17 to 2026-12-14. Hit: KEV or honeypot within
+60 days, capped at 2026-12-15, so the holdout is immature.
+
+| Rule | Dev: a month, hits | Holdout: a month, hits |
+|---|---|---|
+| Live rule | 67.9, 15 of 223 (6.7%) | 216.7, 10 of 420 (2.4%) |
+| CPE in NVD today | 21.0, 15 of 69 (21.7%) | 34.1, 9 of 66 (13.6%) |
+| CPE in NVD on the alert day | no snapshots | 21.7, 3 of 42 (7.1%) |
+| CNA vendor, 3+ earlier KEV | 17.4, 10 of 57 (17.5%) | 37.1, 3 of 72 (4.2%) |
+| Template vendor, 3+ earlier KEV | 5.2, 8 of 17 (47.1%) | 5.7, 4 of 11 (36.4%) |
+
+- No rule reached 20 to 40 a month at well above one hit in five using
+  only what was known on the alert day.
+- The CPE filter is mostly look-ahead. NVD adds CPEs after the fact, often
+  after KEV listing. With CPEs as of the alert day, the holdout rate falls
+  from 13.6% to 7.1%. The study's "CPE in NVD" split under "Where the rule
+  works" (21.5% against 8.1%) used CPEs at scoring time, so it's likely
+  inflated the same way. CVSS and CWE there were also read at scoring time.
+- The sharpest cut: the nuclei template's vendor field names a vendor with
+  3 or more earlier KEV entries. 12 of 28 across both windows, 43% (95%
+  Wilson 27% to 61%), at about 5 a month. Too few alerts to call it a
+  result. It only sees CVEs that have a nuclei template.
+- The CNA's own vendor list, which covers PoC-only CVEs too, didn't help.
+- The live rule's 60-day hit rate in 2026 (6.7% dev) is well below the
+  study's 180-day 17%.
