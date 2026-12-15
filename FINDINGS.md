@@ -937,3 +937,32 @@ CVEs published from 2026-07-08. Dev window: signals 2026-07-08 to
 - The CNA's own vendor list, which covers PoC-only CVEs too, didn't help.
 - The live rule's 60-day hit rate in 2026 (6.7% dev) is well below the
   study's 180-day 17%.
+
+### Widening the template-vendor rule, 2026-12-15
+
+Same script, windows and 60-day hits. Add-ons use only alert-day data:
+EPSS from the watch's first-crossing dates, the first PoC repo's creation
+date, and the CNA's own cvelistV5 record (product, title, CVSS vector).
+"Edge product" is a keyword match for VPN, firewall, gateway, file
+transfer, load balancer and similar products. CNA records can be edited
+after publication, so those two add-ons carry a small look-ahead risk.
+
+| Rule | Dev: a month, hits | Holdout: a month, hits |
+|---|---|---|
+| Template vendor, 3+ KEV | 5.2, 8 of 17 | 5.7, 4 of 11 |
+| OR EPSS 0.10 | 5.8, 9 of 19 | 9.8, 5 of 19 |
+| OR EPSS 0.05 | 6.4, 9 of 21 | 13.4, 5 of 26 |
+| OR EPSS 0.02 | 9.1, 10 of 30 | 21.7, 5 of 42 |
+| OR edge product | 8.2, 9 of 27 | 13.4, 5 of 26 |
+| OR PoC within 7 days | 37.4, 13 of 123 | 115.1, 8 of 223 |
+| OR network, no auth | 46.9, 15 of 154 | 145.5, 9 of 282 |
+| CNA vendor AND EPSS 0.02 | 1.5, 2 of 5 | 7.7, 1 of 15 |
+| CNA vendor AND PoC within 14 days | 11.9, 9 of 39 | 29.4, 3 of 57 |
+| CNA vendor AND network, no auth | 6.4, 9 of 21 | 21.2, 3 of 41 |
+
+- Every add-on that adds real volume drops the hit rate to the live
+  rule's level in the holdout. None reaches 20 to 40 a month at well above
+  one in five.
+- The best widening is "OR EPSS 0.10": 14 of 38 across both windows (37%)
+  at 6 to 10 a month. "OR edge product" gives 14 of 53 (26%) at 8 to 13.
+- The CNA-vendor AND filters looked good in dev and failed in the holdout.

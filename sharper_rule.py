@@ -7,6 +7,7 @@ Inputs, all from the repo or free downloads:
   data/watch/nuc_adds.txt    nuclei-templates first-parent adds (git log, as in signals.py)
   data/watch/nuc_vendor.json vendor field of each 2026 template at its add commit
   data/watch/cna.json        affected vendors from the CNA's cvelistV5 record
+  data/watch/cna2.json       vendors, products, CVSS vector and title from the same record
 
 Dev window: signals 2026-07-08 to 2026-10-15. Holdout: the live window,
 2026-10-16 to 2026-12-14. Outcome: KEV or honeypot within 60 days, capped at
@@ -45,6 +46,13 @@ for line in open(W + "nuc_adds.txt", encoding="utf-8"):
         nuc[c] = min(nuc.get(c, ts), ts)
 nuc_vendor = json.load(open(W + "nuc_vendor.json"))
 cna = json.load(open(W + "cna.json"))
+cna2 = json.load(open(W + "cna2.json"))
+# First day EPSS reached each threshold; "x" means before the watch's EPSS history starts.
+epss = {r["cve"]: r for r in csv.DictReader(open(S + "epss_cross.csv"))}
+EDGE = re.compile(r"vpn|firewall|gateway|secure access|remote access|ssl|file transfer|\bmft\b|moveit|goanywhere"
+                  r"|router|load balanc|big-ip|fortigate|fortios|fortiweb|fortiproxy|pan-os|globalprotect|netscaler"
+                  r"|citrix adc|connect secure|policy secure|sonicwall|\bsma\b|\basa\b|firepower|appliance"
+                  r"|exchange|sharepoint|web server|reverse proxy|waf\b", re.I)
 
 owners = defaultdict(dict)
 for r in csv.DictReader(open(S + "poc_seen.csv", encoding="utf-8")):
@@ -121,12 +129,53 @@ def cna_vendor(n):
     return rule
 
 
+def epss_by(a, t, day):
+    v = (epss.get(a["cve"]) or {}).get(f"t{t:.2f}", "")
+    return bool(v) and (v == "x" or D(v) <= day)
+
+
+def addon(name, a, day):
+    rec = cna2.get(a["cve"]) or {}
+    if name.startswith("epss"):
+        return epss_by(a, float(name.split()[1]), day)
+    if name.startswith("poc within"):
+        first_owner = nth_owner(a["cve"], 1)
+        return first_owner is not None and first_owner <= min(day, a["pub"] + timedelta(days=int(name.split()[2])))
+    if name == "edge product":
+        return bool(EDGE.search(" ".join(rec.get("products", []) + [rec.get("title", "")])))
+    if name == "network, no auth":
+        v = rec.get("vector", "")
+        return "AV:N" in v and "PR:N" in v
+    raise ValueError(name)
+
+
+ADDONS = ["epss 0.02", "epss 0.05", "epss 0.10", "poc within 7", "poc within 14", "edge product", "network, no auth"]
+
+
+def tv_or(x):
+    tv = template_vendor(3)
+    def rule(a):
+        day = first(a, ("o2", "nuc"))
+        return day if day and (tv(a) or addon(x, a, day)) else None
+    return rule
+
+
+def cv_and(x):
+    cv = cna_vendor(3)
+    def rule(a):
+        day = cv(a)
+        return day if day and addon(x, a, day) else None
+    return rule
+
+
 RULES = {
     "live rule (2nd-owner PoC or nuclei)": rule_base,
     "CPE in NVD today (look-ahead)": cpe_filter(False),
     "CPE in NVD on the alert day": cpe_filter(True),
     "CNA vendor has 3+ earlier KEV entries": cna_vendor(3),
     "template vendor has 3+ earlier KEV entries": template_vendor(3),
+    **{f"template vendor OR {x}": tv_or(x) for x in ADDONS},
+    **{f"CNA vendor AND {x}": cv_and(x) for x in ADDONS},
 }
 
 
