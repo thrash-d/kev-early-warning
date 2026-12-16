@@ -72604,7 +72604,10 @@ CVE-2026-132092,2026-12-02,,,9.8,CWE-89,"An issue was discovered in Django 6.1 b
 The `range` and `in` lookups are subject to SQL injection in a query involving aliases or key transforms containing percent signs.
 Earlier, unsupported Django series (such as 5.1.x, 5.0.x, and 4.2.x) were not evaluated and may also be affected.
 Django would like to thank Cristian Panaro for reporting this issue."
-CVE-2026-132809,2026-12-02,,,5.3,CWE-131,
+CVE-2026-132809,2026-12-02,,,5.3,CWE-131,"An issue was discovered in Django 6.1 before 6.1.4, 6.0 before 6.0.11, and 5.2 before 5.2.20.
+`django.contrib.gis.gdal.OGRGeometry.wkb` allocates an undersized buffer for geometries larger than 4GB on 64-bit platforms, which can cause service degradation when GDAL subsequently writes  to it.
+Earlier, unsupported Django series (such as 5.1.x, 5.0.x, and 4.2.x) were not evaluated and may also be affected.
+Django would like to thank Zhixi ""Jace"" Sun for reporting this issue."
 CVE-2026-135114,2026-12-02,,,,,
 CVE-2026-136335,2026-12-02,,,,CWE-639,
 CVE-2026-141982,2026-12-02,,,6.3,CWE-285,
@@ -72944,8 +72947,8 @@ CVE-2026-142032,2026-12-02,,,5.3,CWE-200,
 CVE-2026-142439,2026-12-02,,,5.3,CWE-416,
 CVE-2026-142440,2026-12-02,,,7.5,CWE-400,
 CVE-2026-142442,2026-12-02,,,5.3,CWE-115,
-CVE-2026-142443,2026-12-02,,,7.5,CWE-400,
-CVE-2026-142444,2026-12-02,,,7.5,CWE-400,
+CVE-2026-142443,2026-12-02,,,7.5,CWE-400,"A flaw was found in netty-codec-http. A remote, unauthenticated attacker could cause a Denial of Service (DoS) by exhausting system memory. By opening a connection and continuously sending request header frames, an attacker forces the component to buffer incoming header data without enforcing size or count limits. This unbounded allocation causes memory usage to grow until the application encounters an out-of-memory error and crashes."
+CVE-2026-142444,2026-12-02,,,7.5,CWE-400,"A flaw was found in Netty's delimiter-based frame decoder. An unauthenticated remote attacker could exploit this vulnerability by sending a network data stream that lacks expected delimiters across multiple segments. Because the decoder rescans the accumulated data buffer from the start on each incoming fragment without saving scan progress, processing this input leads to quadratic CPU work, resulting in a Denial of Service (DoS) by exhausting server processing threads."
 CVE-2026-142445,2026-12-02,,,7.5,CWE-400,
 CVE-2026-142450,2026-12-02,,,7.5,CWE-770,
 CVE-2026-142451,2026-12-02,,,5.3,CWE-346,
@@ -77180,7 +77183,7 @@ CVE-2026-24223,2026-12-08,,,2.5,CWE-552,
 CVE-2026-24224,2026-12-08,,,9.8,CWE-829,
 CVE-2026-24230,2026-12-08,,,7.8,CWE-502,
 CVE-2026-126260,2026-12-08,,,9.8,CWE-918,
-CVE-2026-132152,2026-12-08,,,,,
+CVE-2026-132152,2026-12-08,,,,,"In SmartOS 26.6.7.1 and prior versions, the login JSON-RPC method is vulnerable to OS command injection, allowing unauthenticated attackers to run arbitrary commands as root. The cause of this vulnerability is unsanitized user-supplied parameters being passed to a system() call by the JSON-RPC over websocket server, orangerpcd, to run a shell script to check the login challenge response against the expected response."
 CVE-2026-132179,2026-12-08,,,7.2,CWE-434,
 CVE-2026-132183,2026-12-08,,,,,
 CVE-2026-132184,2026-12-08,,,,,
@@ -77410,7 +77413,7 @@ CVE-2026-118738,2026-12-08,,,4.7,CWE-73,
 CVE-2026-119915,2026-12-08,,,5.5,CWE-125,
 CVE-2026-119926,2026-12-08,,,6.5,CWE-125,
 CVE-2026-119973,2026-12-08,,,8.2,CWE-416,
-CVE-2026-120506,2026-12-08,,,,,
+CVE-2026-120506,2026-12-08,,,,,"Out-of-bounds write in the compact serializer of orjson. In affected releases through 3.11.9 the flaw is in Formatter::end_array; in versions 3.12.0 and 3.13.0 it is in CompactFormatter::array_close. Affected versions include orjson 3.10.6 through 3.13.0 on all platforms, together with certain 3.8.x wheels published on PyPI: 3.8.4 through 3.8.9 on macOS and glibc-based Linux (manylinux), 3.8.4 through 3.8.6 on musl-based Linux (musllinux), and 3.8.4 and 3.8.6 on Windows. In versions 3.10.6 through 3.13.0 the buffer-capacity checks performed before writing each closing ] are implemented as debug_assert! calls, which are compiled out in release builds and provide no protection; the affected 3.8.x wheels omit the capacity check entirely. When nested JSON arrays are serialized, they can consume the pre-reserved buffer space, causing closing brackets to be written beyond the allocated buffer boundary and producing a heap buffer overflow."
 CVE-2026-120781,2026-12-08,,,6.5,CWE-522,
 CVE-2026-121666,2026-12-08,,,8.1,CWE-306,
 CVE-2026-122185,2026-12-08,,,7.4,CWE-297,
