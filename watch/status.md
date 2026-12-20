@@ -1,17 +1,17 @@
 # Live watch status
 
-Last run 2026-12-19. Started 2026-10-16; alerts count through 2027-01-13, final scoring 2027-07-12.
-EPSS through 2026-12-19 (v2026.06.15). Rule, arms and baselines are in `FINDINGS.md` under "Live watch". `early_watch.py` writes this file.
+Last run 2026-12-20. Started 2026-10-16; alerts count through 2027-01-13, final scoring 2027-07-12.
+EPSS through 2026-12-20 (v2026.06.15). Rule, arms and baselines are in `FINDINGS.md` under "Live watch". `early_watch.py` writes this file.
 
 | Arm | Alerts | Per month | Hits so far, KEV | Hits so far, KEV or honeypot | Matured | Precision, matured | Study: per month, precision |
 |---|---|---|---|---|---|---|---|
-| rule | 463 | 216.8 | 12 | 13 | 0 | n/a | 40.9, 17.0% |
-| poc_or_hn | 352 | 164.8 | 13 | 13 | 0 | n/a | 36.1, 11.3% |
-| epss | 21 | 9.8 | 1 | 1 | 0 | n/a | 32.1, 7.7% |
-| epss_0.05 | 42 | 19.7 | 4 | 4 | 0 | n/a | n/a |
-| epss_0.03 | 104 | 48.7 | 5 | 5 | 0 | n/a | n/a |
-| epss_0.02 | 196 | 91.8 | 7 | 7 | 0 | n/a | n/a |
-| rule, CVSS 7+ not XSS | 362 | 169.5 | 11 | 12 | 0 | n/a | 30.1, 20.4% |
+| rule | 464 | 214.0 | 12 | 13 | 0 | n/a | 40.9, 17.0% |
+| poc_or_hn | 353 | 162.8 | 13 | 13 | 0 | n/a | 36.1, 11.3% |
+| epss | 21 | 9.7 | 1 | 1 | 0 | n/a | 32.1, 7.7% |
+| epss_0.05 | 42 | 19.4 | 4 | 4 | 0 | n/a | n/a |
+| epss_0.03 | 104 | 48.0 | 5 | 5 | 0 | n/a | n/a |
+| epss_0.02 | 196 | 90.4 | 7 | 7 | 0 | n/a | n/a |
+| rule, CVSS 7+ not XSS | 363 | 167.4 | 11 | 12 | 0 | n/a | 30.1, 20.4% |
 
 EPSS arm closest in volume so far: epss_0.02 for rule, epss_0.02 for poc_or_hn. The verdict compares each with whichever EPSS arm is closest to it at the end of the run.
 
@@ -21,6 +21,8 @@ Recent alerts:
 
 | CVE | Arm | Trigger | Signal | Published | KEV | Honeypot |
 |---|---|---|---|---|---|---|
+| CVE-2026-98499 | poc_or_hn | poc_2nd_owner | 2026-12-20 | 2026-10-18 |  |  |
+| CVE-2026-98499 | rule | poc_2nd_owner | 2026-12-20 | 2026-10-18 |  |  |
 | CVE-2026-128988 | epss_0.02 | epss_0.02 | 2026-12-19 | 2026-12-17 |  |  |
 | CVE-2026-134120 | epss_0.02 | epss_0.02 | 2026-12-19 | 2026-12-08 |  |  |
 | CVE-2026-141231 | epss_0.02 | epss_0.02 | 2026-12-19 | 2026-12-17 |  |  |
@@ -59,5 +61,3 @@ Recent alerts:
 | CVE-2026-145682 | poc_or_hn | hn | 2026-12-17 | 2026-12-16 |  |  |
 | CVE-2026-145683 | poc_or_hn | hn | 2026-12-17 | 2026-12-16 |  |  |
 | CVE-2026-150630 | poc_or_hn | hn | 2026-12-17 | 2026-12-17 |  |  |
-| CVE-2026-150691 | poc_or_hn | hn | 2026-12-17 | 2026-12-17 |  |  |
-| CVE-2026-151070 | poc_or_hn | hn | 2026-12-17 | 2026-12-17 |  |  |
