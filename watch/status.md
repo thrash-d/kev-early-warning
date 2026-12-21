@@ -1,17 +1,17 @@
 # Live watch status
 
-Last run 2026-12-20. Started 2026-10-16; alerts count through 2027-01-13, final scoring 2027-07-12.
-EPSS through 2026-12-20 (v2026.06.15). Rule, arms and baselines are in `FINDINGS.md` under "Live watch". `early_watch.py` writes this file.
+Last run 2026-12-21. Started 2026-10-16; alerts count through 2027-01-13, final scoring 2027-07-12.
+EPSS through 2026-12-21 (v2026.06.15). Rule, arms and baselines are in `FINDINGS.md` under "Live watch". `early_watch.py` writes this file.
 
 | Arm | Alerts | Per month | Hits so far, KEV | Hits so far, KEV or honeypot | Matured | Precision, matured | Study: per month, precision |
 |---|---|---|---|---|---|---|---|
-| rule | 464 | 214.0 | 12 | 13 | 0 | n/a | 40.9, 17.0% |
-| poc_or_hn | 353 | 162.8 | 13 | 13 | 0 | n/a | 36.1, 11.3% |
-| epss | 21 | 9.7 | 1 | 1 | 0 | n/a | 32.1, 7.7% |
-| epss_0.05 | 42 | 19.4 | 4 | 4 | 0 | n/a | n/a |
-| epss_0.03 | 104 | 48.0 | 5 | 5 | 0 | n/a | n/a |
-| epss_0.02 | 196 | 90.4 | 7 | 7 | 0 | n/a | n/a |
-| rule, CVSS 7+ not XSS | 363 | 167.4 | 11 | 12 | 0 | n/a | 30.1, 20.4% |
+| rule | 466 | 211.7 | 12 | 13 | 0 | n/a | 40.9, 17.0% |
+| poc_or_hn | 354 | 160.8 | 13 | 13 | 0 | n/a | 36.1, 11.3% |
+| epss | 21 | 9.5 | 1 | 1 | 0 | n/a | 32.1, 7.7% |
+| epss_0.05 | 42 | 19.1 | 4 | 4 | 0 | n/a | n/a |
+| epss_0.03 | 104 | 47.3 | 5 | 5 | 0 | n/a | n/a |
+| epss_0.02 | 196 | 89.0 | 7 | 7 | 0 | n/a | n/a |
+| rule, CVSS 7+ not XSS | 363 | 164.9 | 11 | 12 | 0 | n/a | 30.1, 20.4% |
 
 EPSS arm closest in volume so far: epss_0.02 for rule, epss_0.02 for poc_or_hn. The verdict compares each with whichever EPSS arm is closest to it at the end of the run.
 
@@ -21,6 +21,9 @@ Recent alerts:
 
 | CVE | Arm | Trigger | Signal | Published | KEV | Honeypot |
 |---|---|---|---|---|---|---|
+| CVE-2026-137307 | poc_or_hn | poc_2nd_owner | 2026-12-21 | 2026-11-26 |  |  |
+| CVE-2026-123349 | rule | nuclei | 2026-12-21 | 2026-12-08 |  |  |
+| CVE-2026-137307 | rule | poc_2nd_owner | 2026-12-21 | 2026-11-26 |  |  |
 | CVE-2026-98499 | poc_or_hn | poc_2nd_owner | 2026-12-20 | 2026-10-18 |  |  |
 | CVE-2026-98499 | rule | poc_2nd_owner | 2026-12-20 | 2026-10-18 |  |  |
 | CVE-2026-128988 | epss_0.02 | epss_0.02 | 2026-12-19 | 2026-12-17 |  |  |
@@ -58,6 +61,3 @@ Recent alerts:
 | CVE-2026-137328 | poc_or_hn | poc_2nd_owner | 2026-12-17 | 2026-12-02 |  |  |
 | CVE-2026-143945 | poc_or_hn | hn | 2026-12-17 | 2026-12-17 |  |  |
 | CVE-2026-145678 | poc_or_hn | hn | 2026-12-17 | 2026-12-16 |  |  |
-| CVE-2026-145682 | poc_or_hn | hn | 2026-12-17 | 2026-12-16 |  |  |
-| CVE-2026-145683 | poc_or_hn | hn | 2026-12-17 | 2026-12-16 |  |  |
-| CVE-2026-150630 | poc_or_hn | hn | 2026-12-17 | 2026-12-17 |  |  |
