@@ -25,8 +25,8 @@ under "Live watch".
 - Each alert gets 180 days to reach KEV or a honeypot sighting. Final scoring
   is on 2027-07-12.
 - The alert ledger is `watch/alerts.csv`, and the running tally is
-  `watch/status.md`. A GitHub Actions workflow runs `early_watch.py` once a
-  day and commits both.
+  `watch/status.md`. A scheduled job in a private repo runs `early_watch.py`
+  once a day and commits both.
 
 ## Backtest results
 

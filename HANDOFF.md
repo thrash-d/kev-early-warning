@@ -40,7 +40,7 @@ attack that Shadowserver honeypots observed.
 | `figures/event_study.png` | Static chart of EPSS around KEV listing |
 | `viz/` | Dashboard datasets and page source |
 | `watch/` | Live watch alert ledger and status, written by `early_watch.py` |
-| `watch/state/` | Live watch working state, committed by the workflow |
+| `watch/state/` | Live watch working state, committed by the scheduled job |
 | `data/watch/` | Live watch download cache, not in git |
 | `archive/drafts/` | Old unsent post and emails, archived 2026-12-10 (K: old), kept local and not in git |
 | `data/` as a whole | About 14 GB, not in git |
@@ -261,10 +261,11 @@ confirmed that publicly.
 ## Live watch
 
 `early_watch.py` is running the pre-registered test from 2026-10-16 to
-2027-01-13, with final scoring on 2027-07-12. The `live-watch` GitHub
-Actions workflow runs it daily at 15:17 UTC and commits `watch/`, so git
-history timestamps every alert. Start a run by hand from the Actions tab
-with "Run workflow". Disable the workflow after 2027-07-12.
+2027-01-13, with final scoring on 2027-07-12. A scheduled
+job in a private repo, `kev-live-watch`, runs it daily at 15:17 UTC and
+commits `watch/` here, so git history timestamps every alert. Start a run by
+hand from that repo's Actions tab with "Run workflow". Disable that workflow
+after 2027-07-12.
 
 State carries over in `watch/state/`: NVD dates and scores for CVEs
 published since 2026-07-08, every PoC repo seen, first honeypot sightings,
@@ -275,7 +276,7 @@ last recorded one, the NVD recent feed (yearly feeds weekly), KEV, new CIRCL
 sightings and Hacker News days since the last complete one. Downloads go to
 `data/watch/`, which git ignores.
 
-The workflow is the only runner. Don't commit a local run: two runners
+That job is the only runner. Don't commit a local run: two runners
 would fight over `watch/state/`. For a private view of alerts on software
 you run, list products in `watch/products.txt`, pull, run it locally, read
 `watch/mine.md`, then discard the rest with `git checkout -- watch`. Git
@@ -288,7 +289,7 @@ rewritten daily and grows until July, so repo history grows with it.
 ## What comes next
 
 1. Check `watch/status.md` now and then against the baselines in
-   `FINDINGS.md`. The workflow keeps it current.
+   `FINDINGS.md`. The scheduled job keeps it current.
 1. The emails in the local `archive/drafts/` folder will not be sent, so the questions they ask in
    the open problems above stay unanswered unless the data answers them.
 1. Finish `archive/drafts/post.md`, which is local and not in git, after the 90-day run. The placeholders marked
